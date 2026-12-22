@@ -2,7 +2,7 @@
 # Database ada di Neon (alamatnya diisi lewat Environment variables, bukan di file ini).
 
 [build]
-  command = "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend"
+  command = "npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend"
   publish = "frontend/dist"
   functions = "netlify/functions"
 
