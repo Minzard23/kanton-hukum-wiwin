@@ -1,5 +1,5 @@
 // Titik masuk untuk komputer sendiri: menyalakan server.  Jalankan dengan:  npm run dev
-// Di Render dijalankan dengan  npm start  (file yang sama).
+// Di Netlify dipakai src/netlify.js, bukan file ini.
 const config = require('./config');
 const app = require('./app');
 const db = require('./db');

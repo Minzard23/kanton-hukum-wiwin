@@ -1,7 +1,7 @@
 // Koneksi database (PostgreSQL) dan definisi tabel.
 //
 // Dua mode:
-//  - Online (Render)  : DATABASE_URL diisi alamat Postgres dari Neon.
+//  - Online (Netlify) : DATABASE_URL diisi alamat Postgres dari Neon.
 //  - Di laptop        : DATABASE_URL kosong. Dipakai PGlite (Postgres yang jalan di dalam Node),
 //                       datanya disimpan di folder data/kantor-db. Tidak perlu install atau akun apa pun.
 // Keduanya Postgres asli, jadi perintah SQL-nya sama.

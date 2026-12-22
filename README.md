@@ -62,7 +62,7 @@ Backend otomatis menayangkan hasil build frontend (`frontend/dist`), jadi cukup 
 
 Password di-hash (bcrypt), login lewat cookie httpOnly, perlindungan CSRF, pembatas percobaan login dan pengiriman formulir, validasi semua isian, header keamanan (helmet), data privat tidak di-cache, akun nonaktif langsung kehilangan akses. Peran: **admin** (kelola akun, hapus data) dan **staf** (lihat dan tindak lanjut calon klien).
 
-Saat online (production): wajib HTTPS (Netlify dan Render sudah otomatis), `NODE_ENV=production`, `JWT_SECRET` yang kuat, dan `DATABASE_URL`. Jangan unggah file `.env` dan folder `data/` ke GitHub (sudah dikecualikan di `.gitignore`).
+Saat online (production): wajib HTTPS (Netlify sudah otomatis), `NODE_ENV=production`, `JWT_SECRET` yang kuat, dan `DATABASE_URL`. Jangan unggah file `.env` dan folder `data/` ke GitHub (sudah dikecualikan di `.gitignore`).
 
 ## Online (gratis): Netlify + Neon
 
@@ -73,7 +73,7 @@ Dua layanan:
 | Website dan server (API) | **Netlify** | `frontend/` jadi halaman statis; `backend/` berjalan sebagai fungsi (`netlify/functions/api.js`). Pengaturan: `netlify.toml` |
 | Database | **Neon** (Postgres Free) | data calon klien dan akun admin |
 
-Semua alamat `/api/*` diarahkan ke fungsi tersebut, jadi bagi pengunjung semuanya satu alamat dan login bekerja normal. Tidak ada server yang "tidur" seperti di Render.
+Semua alamat `/api/*` diarahkan ke fungsi tersebut, jadi bagi pengunjung semuanya satu alamat dan login bekerja normal.
 
 **Pemasangan**
 1. **Neon**: buat project (region Singapore) dan salin *connection string* (diawali `postgresql://`).
