@@ -62,6 +62,9 @@ for (const file of semuaFile(OUT)) {
     // 1b. url(/...) di atribut style
     h = h.replace(/url\(\/(?!\/)/g, `url(${BASE}/`);
 
+    // tombol Login mengarah ke panel admin yang tidak ada di pratinjau: buang saja
+    h = h.replace(/\s*<a href="\/admin\/login"[^>]*>Login<\/a>/g, '');
+
     // 4. jangan diindeks mesin pencari
     h = h.replace('</head>', '<meta name="robots" content="noindex">\n</head>');
 
