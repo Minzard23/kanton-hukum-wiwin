@@ -36,6 +36,10 @@ module.exports = {
   dbDir: process.env.DB_PATH || path.join(__dirname, '..', 'data', 'kantor-db'),
   // Frontend (Netlify) meneruskan permintaan lewat proxy, jadi IP asli pengunjung dibaca dari header Netlify.
   trustNetlifyIp: process.env.TRUST_NETLIFY_IP !== 'false',
+  // Notifikasi email (opsional). Kosong = tidak kirim email.
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  notifyEmail: process.env.NOTIFY_EMAIL || '',
+  notifyFrom: process.env.NOTIFY_FROM || 'Website Kantor Hukum <onboarding@resend.dev>',
   waNumber: (process.env.WA_NUMBER || '6281321085118').replace(/\D/g, ''),
   // Folder hasil build frontend. Kalau ada, backend ikut menayangkannya (untuk production).
   frontendDist: path.join(__dirname, '..', '..', 'frontend', 'dist'),

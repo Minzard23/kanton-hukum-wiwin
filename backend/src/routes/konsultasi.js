@@ -5,6 +5,7 @@ const config = require('../config');
 const limits = require('../middleware/limits');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { STATUS, clean, validateKonsultasi } = require('../utils/validate');
+const { notifyKonsultasi } = require('../notify');
 
 const router = express.Router();
 
@@ -26,6 +27,9 @@ router.post('/', limits.konsultasi, async (req, res) => {
     'INSERT INTO konsultasi (nama, telepon, tanggal, layanan, deskripsi) VALUES (?, ?, ?, ?, ?)',
     [nama, telepon, tanggal, layanan, deskripsi],
   );
+
+  // Email pemberitahuan (jika diaktifkan). Gagal kirim tidak boleh menggagalkan formulir.
+  await notifyKonsultasi({ id: newId, nama, telepon, tanggal, layanan });
 
   const pesan =
     `Halo Kantor Hukum Wiwin & Rekan, saya ${nama}. ` +
