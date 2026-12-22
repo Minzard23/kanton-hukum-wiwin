@@ -63,8 +63,8 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak di
 // Jadi saat online cukup menjalankan satu server saja.
 if (fs.existsSync(config.frontendDist)) {
   app.use(express.static(config.frontendDist, { extensions: ['html'] }));
-  // /berita/judul-123 -> satu halaman baca berita yang sama (isinya diambil dari API)
-  app.get('/berita/:slug', (req, res) => res.sendFile(path.join(config.frontendDist, 'baca-berita.html')));
+  // /kegiatan/judul-123 -> satu halaman baca kegiatan yang sama (isinya diambil dari API)
+  app.get('/kegiatan/:slug', (req, res) => res.sendFile(path.join(config.frontendDist, 'baca-kegiatan.html')));
   app.use((req, res) => {
     const notFound = path.join(config.frontendDist, '404.html');
     res.status(404);

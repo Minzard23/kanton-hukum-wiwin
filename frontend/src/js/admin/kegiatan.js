@@ -13,7 +13,7 @@ async function muat() {
   const r = await api('GET', `/berita?limit=10&page=${halaman}&t=${Date.now()}`);
   if (nomor !== permintaan) return; // ada permintaan yang lebih baru, abaikan yang ini
   if (!r.data.length) {
-    elDaftar.replaceChildren(el('div', { class: 'px-5 py-12 text-center text-sm text-mute' }, 'Belum ada berita. Klik "+ Tulis Berita" untuk membuat yang pertama.'));
+    elDaftar.replaceChildren(el('div', { class: 'px-5 py-12 text-center text-sm text-mute' }, 'Belum ada kegiatan. Klik "+ Tulis Kegiatan" untuk membuat yang pertama.'));
   } else {
     elDaftar.replaceChildren(...r.data.map(baris));
   }
@@ -21,7 +21,7 @@ async function muat() {
   const next = el('button', { type: 'button', class: 'rounded-md border border-garis px-3 py-1.5 font-bold hover:border-hijau disabled:opacity-40', onclick: () => { halaman += 1; muat(); } }, 'Berikutnya →');
   prev.disabled = r.page <= 1;
   next.disabled = r.page >= r.pages;
-  elHalaman.replaceChildren(...[el('span', {}, `${r.total} berita · halaman ${r.page} dari ${r.pages}`), r.pages > 1 ? el('span', { class: 'flex gap-2' }, prev, next) : null].filter(Boolean));
+  elHalaman.replaceChildren(...[el('span', {}, `${r.total} kegiatan · halaman ${r.page} dari ${r.pages}`), r.pages > 1 ? el('span', { class: 'flex gap-2' }, prev, next) : null].filter(Boolean));
 }
 
 function baris(b) {
@@ -29,7 +29,7 @@ function baris(b) {
     ? el('img', { src: b.gambar, alt: '', class: 'size-16 flex-none rounded-lg object-cover', loading: 'lazy' })
     : el('span', { class: 'grid size-16 flex-none place-items-center rounded-lg bg-hijau-muda text-[11px] font-bold text-hijau' }, 'Tanpa foto');
   const aksi = el('div', { class: 'flex flex-wrap gap-2' },
-    el('a', { href: `/berita/${b.slug}`, target: '_blank', rel: 'noopener', class: 'rounded-md border border-garis px-2.5 py-1.5 text-xs font-bold hover:border-hijau hover:text-hijau' }, 'Lihat'),
+    el('a', { href: `/kegiatan/${b.slug}`, target: '_blank', rel: 'noopener', class: 'rounded-md border border-garis px-2.5 py-1.5 text-xs font-bold hover:border-hijau hover:text-hijau' }, 'Lihat'),
     el('button', { type: 'button', class: 'rounded-md border border-garis px-2.5 py-1.5 text-xs font-bold hover:border-hijau hover:text-hijau', onclick: () => buka(b.id) }, 'Ubah'),
     me.role === 'admin' ? el('button', { type: 'button', class: 'rounded-md border border-[#e8c5c0] px-2.5 py-1.5 text-xs font-bold text-[#8a2a20] hover:bg-[#f6dedb]', onclick: () => hapus(b) }, 'Hapus') : null);
   return el('div', { class: 'flex flex-wrap items-center gap-4 border-b border-garis px-5 py-4 last:border-b-0' },
@@ -41,18 +41,18 @@ function baris(b) {
 }
 
 async function hapus(b) {
-  if (!confirm(`Hapus berita "${b.judul}"?\n\nBerita hilang dari website dan tidak bisa dikembalikan.`)) return;
+  if (!confirm(`Hapus kegiatan "${b.judul}"?\n\nKegiatan hilang dari website dan tidak bisa dikembalikan.`)) return;
   try {
     await api('DELETE', '/berita/' + b.id);
-    toast('Berita dihapus.');
+    toast('Kegiatan dihapus.');
     if (elDaftar.children.length === 1 && halaman > 1) halaman -= 1;
     muat();
   } catch (ex) { alert(ex.message); }
 }
 
 // ---------- Form tulis / ubah ----------
-const dlg = document.getElementById('dlg-berita');
-const form = document.getElementById('form-berita');
+const dlg = document.getElementById('dlg-kegiatan');
+const form = document.getElementById('form-kegiatan');
 const err = document.getElementById('b-error');
 const inJudul = document.getElementById('b-judul');
 const inIsi = document.getElementById('b-isi');
@@ -98,7 +98,7 @@ function kosongkan() {
 document.getElementById('btn-tulis').addEventListener('click', () => {
   editId = null;
   kosongkan();
-  document.getElementById('b-judul-dlg').textContent = 'Tulis Berita';
+  document.getElementById('b-judul-dlg').textContent = 'Tulis Kegiatan';
   btnSimpan.textContent = 'Terbitkan';
   dlg.showModal();
 });
@@ -112,7 +112,7 @@ async function buka(id) {
     inIsi.value = b.isi;
     fotos = b.foto.map((f) => ({ id: f.id, src: f.url }));
     gambarFoto();
-    document.getElementById('b-judul-dlg').textContent = 'Ubah Berita';
+    document.getElementById('b-judul-dlg').textContent = 'Ubah Kegiatan';
     btnSimpan.textContent = 'Simpan perubahan';
     dlg.showModal();
   } catch (ex) { alert(ex.message); }
@@ -171,7 +171,7 @@ inFoto.addEventListener('change', async () => {
   }
   gambarFoto();
   const pesan = [];
-  if (pilihan.length > sisa) pesan.push(`Hanya ${sisa} foto yang dimasukkan, maksimal ${FOTO_MAKS} per berita.`);
+  if (pilihan.length > sisa) pesan.push(`Hanya ${sisa} foto yang dimasukkan, maksimal ${FOTO_MAKS} per kegiatan.`);
   if (gagal.length) pesan.push(gagal.join(' '));
   if (pesan.length) { err.textContent = pesan.join(' '); err.classList.remove('hidden'); }
 });
@@ -189,7 +189,7 @@ form.addEventListener('submit', async (e) => {
     if (editId) await api('PUT', '/berita/' + editId, body);
     else await api('POST', '/berita', body);
     dlg.close();
-    toast(editId ? 'Perubahan disimpan.' : 'Berita terbit di website.');
+    toast(editId ? 'Perubahan disimpan.' : 'Kegiatan terbit di website.');
     if (!editId) halaman = 1;
     muat();
   } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }

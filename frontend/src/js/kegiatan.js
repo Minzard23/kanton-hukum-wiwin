@@ -1,8 +1,8 @@
-// Berita di website publik. Satu file untuk tiga tempat:
-//  - beranda   : 4 berita terbaru (#berita-beranda)
-//  - /berita   : semua berita, per halaman (#berita-daftar)
-//  - /berita/x : satu berita lengkap (#berita-baca)
-// Semua teks dipasang lewat textContent, jadi isi berita tidak bisa menyisipkan HTML/script.
+// Kegiatan di website publik. Satu file untuk tiga tempat:
+//  - beranda   : 4 kegiatan terbaru (#kegiatan-beranda)
+//  - /kegiatan   : semua kegiatan, per halaman (#kegiatan-daftar)
+//  - /kegiatan/x : satu kegiatan lengkap (#kegiatan-baca)
+// Semua teks dipasang lewat textContent, jadi isi kegiatan tidak bisa menyisipkan HTML/script.
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -26,7 +26,7 @@ async function ambil(url) {
 
 function kartu(b) {
   const a = buat('a', 'group flex flex-col overflow-hidden rounded-xl border border-garis border-t-4 border-t-oranye bg-white transition hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(7,56,38,.12)]');
-  a.href = `/berita/${encodeURIComponent(b.slug)}`;
+  a.href = `/kegiatan/${encodeURIComponent(b.slug)}`;
 
   const foto = buat('div', 'relative aspect-[16/10] w-full overflow-hidden bg-hijau-muda');
   if (b.gambar) {
@@ -54,24 +54,24 @@ function kartu(b) {
 async function beranda(sec) {
   try {
     const r = await ambil('/api/berita?limit=4&page=1');
-    if (!r.data.length) return; // belum ada berita: bagian ini tetap tersembunyi
-    document.getElementById('berita-kartu').replaceChildren(...r.data.map(kartu));
+    if (!r.data.length) return; // belum ada kegiatan: bagian ini tetap tersembunyi
+    document.getElementById('kegiatan-kartu').replaceChildren(...r.data.map(kartu));
     sec.classList.remove('hidden');
-  } catch { /* gagal memuat: beranda tetap tampil tanpa bagian berita */ }
+  } catch { /* gagal memuat: beranda tetap tampil tanpa bagian kegiatan */ }
 }
 
-// ---------- Halaman semua berita ----------
+// ---------- Halaman semua kegiatan ----------
 async function daftar(wadah) {
   const page = Math.max(parseInt(new URLSearchParams(location.search).get('halaman'), 10) || 1, 1);
   try {
     const r = await ambil(`/api/berita?limit=9&page=${page}`);
-    if (!r.data.length) { document.getElementById('berita-kosong').classList.remove('hidden'); return; }
+    if (!r.data.length) { document.getElementById('kegiatan-kosong').classList.remove('hidden'); return; }
     wadah.replaceChildren(...r.data.map(kartu));
     if (r.pages > 1) {
-      const nav = document.getElementById('berita-halaman');
+      const nav = document.getElementById('kegiatan-halaman');
       const tombol = (teks, ke, aktif) => {
         const a = buat('a', `rounded-lg border-2 px-4 py-2.5 text-sm font-bold ${aktif ? 'border-hijau bg-hijau text-white' : 'border-garis text-hijau hover:border-hijau'}`, teks);
-        a.href = ke === 1 ? '/berita' : `/berita?halaman=${ke}`;
+        a.href = ke === 1 ? '/kegiatan' : `/kegiatan?halaman=${ke}`;
         if (aktif) a.setAttribute('aria-current', 'page');
         return a;
       };
@@ -81,10 +81,10 @@ async function daftar(wadah) {
       if (r.page < r.pages) isi.push(tombol('Berikutnya →', r.page + 1, false));
       nav.replaceChildren(...isi);
     }
-  } catch { document.getElementById('berita-gagal').classList.remove('hidden'); }
+  } catch { document.getElementById('kegiatan-gagal').classList.remove('hidden'); }
 }
 
-// Foto berita: satu baris yang bisa digeser ke kanan (jari di HP, tombol panah di komputer).
+// Foto kegiatan: satu baris yang bisa digeser ke kanan (jari di HP, tombol panah di komputer).
 function galeri(urls, judul) {
   if (!urls.length) return;
   const slide = document.getElementById('baca-slide');
@@ -115,12 +115,12 @@ function galeri(urls, judul) {
   perbarui();
 }
 
-// ---------- Satu berita ----------
+// ---------- Satu kegiatan ----------
 async function baca() {
   const status = document.getElementById('baca-status');
   const slug = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop() || '');
   try {
-    if (!slug || slug === 'baca-berita') throw new Error('404');
+    if (!slug || slug === 'baca-kegiatan') throw new Error('404');
     const b = await ambil('/api/berita/' + encodeURIComponent(slug));
     document.title = `${b.judul} | Kantor Hukum Wiwin & Rekan`;
     document.getElementById('baca-tanggal').textContent = tanggal(b.tanggal);
@@ -132,12 +132,12 @@ async function baca() {
     document.getElementById('baca-isi').classList.remove('hidden');
     galeri(b.foto || [], b.judul); // setelah isi tampil, supaya lebar slide sudah bisa diukur
   } catch (ex) {
-    status.textContent = ex.message === '404' ? 'Berita tidak ditemukan. Mungkin sudah dihapus.' : 'Berita belum bisa dimuat. Coba muat ulang halaman ini.';
+    status.textContent = ex.message === '404' ? 'Kegiatan tidak ditemukan. Mungkin sudah dihapus.' : 'Kegiatan belum bisa dimuat. Coba muat ulang halaman ini.';
   }
 }
 
-const sBeranda = document.getElementById('berita-beranda');
-const sDaftar = document.getElementById('berita-daftar');
+const sBeranda = document.getElementById('kegiatan-beranda');
+const sDaftar = document.getElementById('kegiatan-daftar');
 if (sBeranda) beranda(sBeranda);
 else if (sDaftar) daftar(sDaftar);
-else if (document.getElementById('berita-baca')) baca();
+else if (document.getElementById('kegiatan-baca')) baca();

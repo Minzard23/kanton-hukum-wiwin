@@ -1,30 +1,30 @@
-<!--{"title":"Berita | Panel Kantor Hukum Wiwin & Rekan","layout":"admin","nav":"berita","scripts":["/js/admin/berita.js"]}-->
+<!--{"title":"Kegiatan | Panel Kantor Hukum Wiwin & Rekan","layout":"admin","nav":"kegiatan","scripts":["/js/admin/kegiatan.js"]}-->
 {{partial:admin-header}}
 <main class="mx-auto max-w-[1180px] px-[18px] py-7 sm:px-6">
   <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-extrabold sm:text-[28px]">Berita</h1>
-      <p class="mt-1 text-sm text-mute">Berita yang ditulis di sini langsung tampil di website: 4 terbaru di beranda, semuanya di halaman Berita.</p>
+      <h1 class="text-2xl font-extrabold sm:text-[28px]">Kegiatan</h1>
+      <p class="mt-1 text-sm text-mute">Tulis sidang, agenda, dan kegiatan kantor di sini. Langsung tampil di website: 4 terbaru di beranda, semuanya di halaman Kegiatan.</p>
     </div>
-    <button id="btn-tulis" type="button" class="btn btn-oranye !py-3">+ Tulis Berita</button>
+    <button id="btn-tulis" type="button" class="btn btn-oranye !py-3">+ Tulis Kegiatan</button>
   </div>
 
   <div id="daftar" class="overflow-hidden rounded-xl border border-garis bg-white"></div>
   <div id="halaman" class="mt-4 flex items-center justify-between gap-3 text-sm text-mute"></div>
 </main>
 
-<!-- Jendela tulis / ubah berita -->
-<dialog id="dlg-berita" class="m-auto max-h-[94vh] w-[min(720px,calc(100%-24px))] overflow-y-auto rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
-  <form id="form-berita" class="p-5 sm:p-7" novalidate>
-    <h3 id="b-judul-dlg" class="text-xl font-extrabold">Tulis Berita</h3>
+<!-- Jendela tulis / ubah kegiatan -->
+<dialog id="dlg-kegiatan" class="m-auto max-h-[94vh] w-[min(720px,calc(100%-24px))] overflow-y-auto rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
+  <form id="form-kegiatan" class="p-5 sm:p-7" novalidate>
+    <h3 id="b-judul-dlg" class="text-xl font-extrabold">Tulis Kegiatan</h3>
     <div class="mt-5 grid gap-4">
       <div>
         <label class="label" for="b-judul">Judul</label>
-        <input class="isian" id="b-judul" maxlength="150" autocomplete="off">
+        <input class="isian" id="b-judul" maxlength="150" autocomplete="off" placeholder="Contoh: Sidang perdata di Pengadilan Negeri Bale Bandung">
       </div>
       <div>
-        <label class="label" for="b-isi">Isi berita</label>
-        <textarea class="isian min-h-[240px] resize-y leading-[1.6]" id="b-isi" maxlength="20000"></textarea>
+        <label class="label" for="b-isi">Isi kegiatan</label>
+        <textarea class="isian min-h-[240px] resize-y leading-[1.6]" id="b-isi" maxlength="20000" placeholder="Ceritakan kegiatannya: apa, di mana, kapan, dan hasilnya. Jaga kerahasiaan identitas klien dan detail perkara."></textarea>
         <p class="mt-1.5 text-xs text-mute">Tekan Enter dua kali untuk membuat paragraf baru.</p>
       </div>
       <div>

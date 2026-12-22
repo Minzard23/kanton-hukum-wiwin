@@ -37,10 +37,10 @@ fs.cpSync(SRC, OUT, { recursive: true });
 fs.rmSync(path.join(OUT, 'admin'), { recursive: true, force: true });
 fs.rmSync(path.join(OUT, 'js', 'admin'), { recursive: true, force: true });
 
-// Berita butuh server (database), jadi tidak ada di pratinjau: buang halaman, bagian beranda, dan skripnya.
-fs.rmSync(path.join(OUT, 'berita.html'), { force: true });
-fs.rmSync(path.join(OUT, 'baca-berita.html'), { force: true });
-fs.rmSync(path.join(OUT, 'js', 'berita.js'), { force: true });
+// Kegiatan butuh server (database), jadi tidak ada di pratinjau: buang halaman, bagian beranda, dan skripnya.
+fs.rmSync(path.join(OUT, 'kegiatan.html'), { force: true });
+fs.rmSync(path.join(OUT, 'baca-kegiatan.html'), { force: true });
+fs.rmSync(path.join(OUT, 'js', 'kegiatan.js'), { force: true });
 
 function semuaFile(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -70,10 +70,10 @@ for (const file of semuaFile(OUT)) {
     // tombol Login mengarah ke panel admin yang tidak ada di pratinjau: buang saja
     h = h.replace(/\s*<a href="\/admin\/login"[^>]*>Login<\/a>/g, '');
 
-    // berita: buang bagian di beranda, skrip, dan tautan menu/footer
-    h = h.replace(/<!-- BERITA TERBARU[\s\S]*?<\/section>\s*/g, '');
-    h = h.replace(/\s*<script type="module" src="[^"]*\/js\/berita\.js"><\/script>/g, '');
-    h = h.replace(/\s*<a [^>]*href="[^"]*\/berita"[^>]*>Berita<\/a>/g, '');
+    // kegiatan: buang bagian di beranda, skrip, dan tautan menu/footer
+    h = h.replace(/<!-- KEGIATAN TERBARU[\s\S]*?<\/section>\s*/g, '');
+    h = h.replace(/\s*<script type="module" src="[^"]*\/js\/kegiatan\.js"><\/script>/g, '');
+    h = h.replace(/\s*<a [^>]*href="[^"]*\/kegiatan"[^>]*>Kegiatan<\/a>/g, '');
 
     // 4. jangan diindeks mesin pencari
     h = h.replace('</head>', '<meta name="robots" content="noindex">\n</head>');
