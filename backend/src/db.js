@@ -53,7 +53,9 @@ function makeEngine() {
     types.setTypeParser(20, (v) => Number(v)); // COUNT(*) kembali sebagai angka, bukan teks
     const pool = new Pool({
       connectionString: config.databaseUrl,
-      max: 5,
+      // Di Netlify tiap fungsi cukup satu koneksi (Neon yang membagi koneksinya).
+      max: process.env.NETLIFY ? 1 : 5,
+      connectionTimeoutMillis: 15000,
       idleTimeoutMillis: 30000,
       // Neon mewajibkan koneksi terenkripsi; sslmode=require di alamat sudah cukup, ini cadangannya.
       ssl: /sslmode=disable|localhost|127\.0\.0\.1/.test(config.databaseUrl) ? false : { rejectUnauthorized: false },

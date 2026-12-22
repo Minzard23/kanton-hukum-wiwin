@@ -5,10 +5,6 @@ const sukses = document.getElementById('form-sukses');
 const tombol = document.getElementById('form-kirim');
 const waLink = document.getElementById('wa-lanjut');
 
-// Server gratis di Render tidur kalau lama sepi. Begitu halaman ini dibuka, "dibangunkan" dulu
-// supaya saat formulir dikirim servernya sudah siap.
-fetch('/api/health', { cache: 'no-store' }).catch(() => {});
-
 // Tanggal paling awal = hari ini (jam lokal)
 const tgl = document.getElementById('tanggal');
 if (tgl) {

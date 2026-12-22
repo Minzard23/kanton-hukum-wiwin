@@ -54,7 +54,7 @@ Backend otomatis menayangkan hasil build frontend (`frontend/dist`), jadi cukup 
 - `src/routes/konsultasi.js` formulir publik + daftar calon klien (privat)
 - `src/routes/users.js` kelola akun tim (khusus admin)
 - `src/db.js` koneksi dan definisi tabel database (tabel baru ditambah di bagian `SCHEMA`)
-- `src/server.js` pintu masuk server (laptop dan Render)
+- `src/server.js` pintu masuk server (laptop); `src/netlify.js` pintu masuk Netlify
 - `src/middleware/auth.js` pengecekan login dan hak akses
 - `tests/` tes otomatis: `npm test`
 
@@ -64,29 +64,28 @@ Password di-hash (bcrypt), login lewat cookie httpOnly, perlindungan CSRF, pemba
 
 Saat online (production): wajib HTTPS (Netlify dan Render sudah otomatis), `NODE_ENV=production`, `JWT_SECRET` yang kuat, dan `DATABASE_URL`. Jangan unggah file `.env` dan folder `data/` ke GitHub (sudah dikecualikan di `.gitignore`).
 
-## Online (gratis): Netlify + Render + Neon
+## Online (gratis): Netlify + Neon
 
-Tiga layanan, masing-masing satu tugas:
+Dua layanan:
 
 | Bagian | Layanan | Isi |
 |---|---|---|
-| Tampilan website | **Netlify** | hasil build `frontend/` (pengaturan: `netlify.toml`) |
-| Server / API | **Render** (paket Free) | aplikasi Express di `backend/` (pengaturan: `render.yaml`) |
+| Website dan server (API) | **Netlify** | `frontend/` jadi halaman statis; `backend/` berjalan sebagai fungsi (`netlify/functions/api.js`). Pengaturan: `netlify.toml` |
 | Database | **Neon** (Postgres Free) | data calon klien dan akun admin |
 
-Netlify meneruskan semua alamat `/api/*` ke Render, jadi bagi pengunjung semuanya satu alamat dan login bekerja normal.
+Semua alamat `/api/*` diarahkan ke fungsi tersebut, jadi bagi pengunjung semuanya satu alamat dan login bekerja normal. Tidak ada server yang "tidur" seperti di Render.
 
-**Urutan pemasangan**
-1. **Neon**: buat akun dan project baru (pilih region terdekat, mis. Singapore). Salin *connection string* (diawali `postgresql://...`).
-2. **Render**: New > Blueprint > pilih repo ini. `render.yaml` sudah mengatur semuanya, `JWT_SECRET` dibuat otomatis. Isi satu variabel: `DATABASE_URL` = connection string dari Neon. Catat alamat layanannya (`https://....onrender.com`).
-3. **Netlify**: Add new site > Import from Git > pilih repo ini (pengaturan build dibaca dari `netlify.toml`). Kalau alamat Render di langkah 2 berbeda dari `kantor-hukum-wiwin-api.onrender.com`, ganti di `netlify.toml` bagian `[[redirects]]` lalu push.
+**Pemasangan**
+1. **Neon**: buat project (region Singapore) dan salin *connection string* (diawali `postgresql://`).
+2. **Netlify**: Add new site > Import from Git > pilih repo ini. Pengaturan build dibaca dari `netlify.toml`.
+3. **Environment variables** di Netlify (Site configuration > Environment variables): `NODE_ENV` = `production`, `JWT_SECRET` = teks acak minimal 32 karakter, `DATABASE_URL` = connection string Neon, `WA_NUMBER` = `6281321085118`. Lalu deploy ulang.
 4. **Akun admin pertama**: dari laptop, di folder `backend`, isi `.env` dengan `DATABASE_URL` (dari Neon), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, lalu `npm run seed`. Setelah itu hapus `ADMIN_PASSWORD` dan `DATABASE_URL` dari `.env` (supaya laptop kembali memakai database lokal).
 
 **Yang perlu diketahui**
-- Server Free di Render tidur kalau 15 menit tidak dipakai. Akses pertama setelah sepi bisa 30 sampai 60 detik. Halaman konsultasi otomatis "membangunkan" server begitu dibuka.
 - Neon Free: database ikut tidur kalau sepi, bangun sendiri dalam sekitar satu detik.
-- Cadangkan data secara berkala (Neon punya fitur export/backup di dashboard).
-- Syarat paket gratis tiap layanan bisa berubah. Cek syarat pemakaian komersial di situs masing-masing sebelum dipakai resmi.
+- Pembatas percobaan login dan formulir dihitung per fungsi yang sedang hidup, jadi lebih longgar daripada di server biasa.
+- Cadangkan data secara berkala (Neon punya fitur backup di dashboard).
+- Syarat paket gratis bisa berubah. Cek syarat pemakaian komersial di situs Netlify dan Neon sebelum dipakai resmi.
 
 **Di laptop** tidak perlu akun apa pun: kalau `DATABASE_URL` kosong, data disimpan di folder `backend/data/kantor-db` (Postgres bawaan yang jalan di dalam Node).
 

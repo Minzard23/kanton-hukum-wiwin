@@ -113,7 +113,6 @@ fs.writeFileSync(
 const WA = ${JSON.stringify(WA_NUMBER)};
 const asli = window.fetch.bind(window);
 window.fetch = async (url, opsi) => {
-  if (String(url).endsWith('/api/health')) return new Response('{}', { status: 200 });
   if (String(url).endsWith('/api/konsultasi')) {
     const d = JSON.parse(opsi.body);
     const pesan = 'Halo Kantor Hukum Wiwin & Rekan, saya ' + d.nama + '. Saya mengisi formulir konsultasi di website untuk layanan ' + d.layanan + ', rencana tanggal ' + d.tanggal + '.';

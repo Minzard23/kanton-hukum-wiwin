@@ -1,19 +1,23 @@
-# Pengaturan Netlify (tampilan website). Server/API ada di Render, lihat render.yaml.
+# Pengaturan Netlify: tampilan website (frontend) dan API (backend) berjalan di satu situs.
+# Database ada di Neon (alamatnya diisi lewat Environment variables, bukan di file ini).
 
 [build]
-  base = "frontend"
-  command = "npm run build"
-  publish = "dist"
+  command = "npm ci --prefix backend && npm ci --prefix frontend && npm run build --prefix frontend"
+  publish = "frontend/dist"
+  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
 
-# Semua alamat /api diteruskan ke server di Render. Dari sisi pengunjung tetap satu alamat yang sama,
-# jadi cookie login dan perlindungan CSRF bekerja normal.
-# GANTI bagian "kantor-hukum-wiwin-api" kalau nama layanan di Render berbeda.
+[functions]
+  node_bundler = "esbuild"
+  # Database bawaan untuk laptop tidak dipakai saat online, jadi tidak ikut dibawa.
+  external_node_modules = ["@electric-sql/pglite"]
+
+# Semua alamat /api diteruskan ke fungsi Express. Bagi pengunjung tetap satu alamat yang sama.
 [[redirects]]
   from = "/api/*"
-  to = "https://kantor-hukum-wiwin-api.onrender.com/api/:splat"
+  to = "/.netlify/functions/api/:splat"
   status = 200
   force = true
 
