@@ -3,7 +3,8 @@
 const serverless = require('serverless-http');
 const app = require('./app');
 
-const jalankan = serverless(app);
+// Foto berita dikirim sebagai data biner (bukan teks), jadi harus diberi tahu ke Netlify.
+const jalankan = serverless(app, { binary: ['image/*'] });
 
 exports.handler = async (event, context) => {
   // Netlify mengarahkan /api/* ke fungsi ini; kembalikan ke alamat /api/... yang dikenal Express.

@@ -43,6 +43,18 @@ CREATE TABLE IF NOT EXISTS konsultasi (
 );
 CREATE INDEX IF NOT EXISTS idx_konsultasi_status ON konsultasi (status);
 CREATE INDEX IF NOT EXISTS idx_konsultasi_created ON konsultasi (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS berita (
+  id          SERIAL PRIMARY KEY,
+  judul       TEXT NOT NULL,
+  slug        TEXT NOT NULL UNIQUE,
+  isi         TEXT NOT NULL,
+  gambar      BYTEA,
+  dibuat_oleh INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TEXT NOT NULL DEFAULT ${NOW},
+  updated_at  TEXT NOT NULL DEFAULT ${NOW}
+);
+CREATE INDEX IF NOT EXISTS idx_berita_created ON berita (created_at DESC, id DESC);
 `;
 
 // Pembungkus tunggal: apa pun mesinnya, hasilnya { rows, rowCount }.

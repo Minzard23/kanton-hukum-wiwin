@@ -44,6 +44,41 @@ function validateKonsultasi(body = {}) {
   return { value: { nama, telepon, tanggal, layanan, deskripsi } };
 }
 
+// ---------- Berita ----------
+const GAMBAR_MAKS = 450 * 1024; // 450 KB setelah dikecilkan di browser
+
+// "Judul Berita Ini!" -> "judul-berita-ini"
+function slugify(teks) {
+  const s = String(teks || '')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 60).replace(/-+$/g, '');
+  return s || 'berita';
+}
+
+// gambar: undefined = tidak diubah, null = dihapus, string base64 JPEG = foto baru.
+function validateBerita(body = {}, { wajibLengkap = true } = {}) {
+  const judul = clean(body.judul);
+  const isi = clean(body.isi, { multiline: true });
+  if (judul.length < 5 || judul.length > 150) return { error: 'Judul wajib diisi (5 sampai 150 karakter).' };
+  if (isi.length < 20 || isi.length > 20000) return { error: 'Isi berita harus 20 sampai 20.000 karakter.' };
+
+  let gambar; // undefined
+  if (body.gambar === null) {
+    gambar = null;
+  } else if (typeof body.gambar === 'string' && body.gambar !== '') {
+    const b64 = body.gambar.replace(/^data:image\/jpeg;base64,/, '');
+    if (!/^[A-Za-z0-9+/=\s]+$/.test(b64)) return { error: 'Foto tidak valid.' };
+    const buf = Buffer.from(b64, 'base64');
+    if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return { error: 'Foto harus berformat JPEG.' };
+    if (buf.length > GAMBAR_MAKS) return { error: 'Foto terlalu besar (maksimal 450 KB setelah dikecilkan).' };
+    gambar = buf;
+  } else if (body.gambar !== undefined) {
+    return { error: 'Foto tidak valid.' };
+  }
+  return { value: { judul, isi, gambar } };
+}
+
 function validateEmail(v) {
   const email = clean(v).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: 'Email tidak valid.' };
@@ -57,4 +92,4 @@ function validatePassword(v) {
   return { value: v };
 }
 
-module.exports = { LAYANAN, STATUS, ROLES, clean, validateKonsultasi, validateEmail, validatePassword };
+module.exports = { LAYANAN, STATUS, ROLES, clean, slugify, validateBerita, validateKonsultasi, validateEmail, validatePassword };

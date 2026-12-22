@@ -11,6 +11,7 @@ const db = require('./db');
 const authRoutes = require('./routes/auth');
 const konsultasiRoutes = require('./routes/konsultasi');
 const userRoutes = require('./routes/users');
+const beritaRoutes = require('./routes/berita');
 
 const app = express();
 
@@ -23,7 +24,10 @@ app.use(helmet(config.isProd ? {} : {
   hsts: false,
   contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null } },
 }));
-app.use(express.json({ limit: '20kb' }));
+// Batas data kecil untuk semua, kecuali berita (membawa foto sampul yang sudah dikecilkan, base64 ±600 KB).
+const jsonKecil = express.json({ limit: '20kb' });
+const jsonBerita = express.json({ limit: '700kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/berita') ? jsonBerita : jsonKecil)(req, res, next));
 app.use(cookieParser());
 
 // CORS hanya dipakai saat frontend dijalankan di alamat/port lain (development).
@@ -51,6 +55,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/konsultasi', konsultasiRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/berita', beritaRoutes);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak ditemukan.' }));
 
@@ -58,6 +63,8 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Alamat API tidak di
 // Jadi saat online cukup menjalankan satu server saja.
 if (fs.existsSync(config.frontendDist)) {
   app.use(express.static(config.frontendDist, { extensions: ['html'] }));
+  // /berita/judul-123 -> satu halaman baca berita yang sama (isinya diambil dari API)
+  app.get('/berita/:slug', (req, res) => res.sendFile(path.join(config.frontendDist, 'baca-berita.html')));
   app.use((req, res) => {
     const notFound = path.join(config.frontendDist, '404.html');
     res.status(404);

@@ -142,3 +142,73 @@ test('pencarian dan filter status', async () => {
   assert.ok(st.json.data.every((r) => r.status === 'dihubungi'));
   assert.equal((await call('GET', '/api/konsultasi?status=x', { cookie: a.cookie })).status, 400);
 });
+
+// ---------- Berita ----------
+// JPEG paling kecil yang sah (header FFD8FF + isi acak) cukup untuk uji validasi
+const jpegKecil = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300, 7)]).toString('base64');
+
+test('berita: publik boleh baca, tulis wajib login dan CSRF', async () => {
+  await db.run("INSERT INTO users (nama,email,password_hash,role) VALUES ('Penulis Tes','penulis@tes.id',?,'staf')", [bcrypt.hashSync('Password123', 4)]);
+  const kosong = await call('GET', '/api/berita');
+  assert.equal(kosong.status, 200);
+  assert.equal(kosong.json.total, 0);
+
+  const tanpaLogin = await call('POST', '/api/berita', { body: { judul: 'Judul berita tes', isi: 'Isi berita tes yang cukup panjang.' } });
+  assert.equal(tanpaLogin.status, 401);
+
+  const s = await login('penulis@tes.id');
+  const tanpaCsrf = await call('POST', '/api/berita', { cookie: s.cookie, body: { judul: 'Judul berita tes', isi: 'Isi berita tes yang cukup panjang.' } });
+  assert.equal(tanpaCsrf.status, 403);
+});
+
+test('berita: staf menulis dengan foto, publik membaca, foto ikut tersaji', async () => {
+  const s = await login('penulis@tes.id');
+  const buat = await call('POST', '/api/berita', { cookie: s.cookie, csrf: s.csrf, body: { judul: 'Sosialisasi Hukum <b>Warga</b>', isi: 'Paragraf satu.\n\nParagraf dua cukup panjang.', gambar: jpegKecil } });
+  assert.equal(buat.status, 201);
+  assert.match(buat.json.slug, /^sosialisasi-hukum-b-warga-b-\d+$/);
+
+  const daftar = await call('GET', '/api/berita');
+  assert.equal(daftar.json.total, 1);
+  assert.ok(daftar.json.data[0].gambar.startsWith('/api/berita/gambar/'));
+  assert.equal(daftar.json.data[0].judul, 'Sosialisasi Hukum <b>Warga</b>'); // disimpan apa adanya, di layar dibersihkan
+
+  const detail = await call('GET', '/api/berita/' + buat.json.slug);
+  assert.equal(detail.status, 200);
+  assert.ok(detail.json.isi.includes('Paragraf dua'));
+
+  const img = await fetch(base + daftar.json.data[0].gambar);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/jpeg');
+  assert.equal((await img.arrayBuffer()).byteLength, Buffer.from(jpegKecil, 'base64').length);
+
+  assert.equal((await call('GET', '/api/berita/tidak-ada')).status, 404);
+});
+
+test('berita: validasi judul, isi, dan foto', async () => {
+  const s = await login('penulis@tes.id');
+  const kirim = (body) => call('POST', '/api/berita', { cookie: s.cookie, csrf: s.csrf, body });
+  assert.equal((await kirim({ judul: 'abc', isi: 'Isi berita tes yang cukup panjang.' })).status, 400);
+  assert.equal((await kirim({ judul: 'Judul oke', isi: 'pendek' })).status, 400);
+  assert.equal((await kirim({ judul: 'Judul oke', isi: 'Isi berita tes yang cukup panjang.', gambar: Buffer.from('bukan gambar sama sekali, hanya teks biasa saja').toString('base64') })).status, 400);
+  const besar = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(460 * 1024, 1)]).toString('base64');
+  assert.equal((await kirim({ judul: 'Judul oke', isi: 'Isi berita tes yang cukup panjang.', gambar: besar })).status, 400);
+});
+
+test('berita: ubah (foto tetap kalau tidak dikirim), hapus hanya admin', async () => {
+  const s = await login('penulis@tes.id');
+  const { json: { data: [b] } } = await call('GET', '/api/berita');
+  const ubah = await call('PUT', '/api/berita/' + b.id, { cookie: s.cookie, csrf: s.csrf, body: { judul: 'Judul sudah diubah', isi: 'Isi sudah diubah dan tetap cukup panjang.' } });
+  assert.equal(ubah.status, 200);
+  const sesudah = await call('GET', '/api/berita/' + b.slug);
+  assert.equal(sesudah.json.judul, 'Judul sudah diubah');
+  assert.ok(sesudah.json.gambar, 'foto lama tetap ada');
+
+  const hapusFoto = await call('PUT', '/api/berita/' + b.id, { cookie: s.cookie, csrf: s.csrf, body: { judul: 'Judul sudah diubah', isi: 'Isi sudah diubah dan tetap cukup panjang.', gambar: null } });
+  assert.equal(hapusFoto.status, 200);
+  assert.equal((await call('GET', '/api/berita/' + b.slug)).json.gambar, null);
+
+  assert.equal((await call('DELETE', '/api/berita/' + b.id, { cookie: s.cookie, csrf: s.csrf })).status, 403);
+  const a = await login('admin@tes.id');
+  assert.equal((await call('DELETE', '/api/berita/' + b.id, { cookie: a.cookie, csrf: a.csrf })).status, 200);
+  assert.equal((await call('GET', '/api/berita')).json.total, 0);
+});

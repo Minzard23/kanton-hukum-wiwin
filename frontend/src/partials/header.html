@@ -25,7 +25,7 @@
 <!-- HEADER / MENU -->
 <header class="sticky top-0 z-50 bg-hijau shadow-[0_4px_18px_rgba(7,56,38,.28)]">
   <svg class="pointer-events-none absolute left-0 top-0 hidden h-full w-auto max-lg:block min-[1380px]:block" viewBox="0 0 90 74" preserveAspectRatio="xMinYMin meet" aria-hidden="true"><polygon points="0,0 36,0 12,74 0,74" fill="#ffa200"/><polygon points="46,0 60,0 36,74 22,74" fill="#c97100"/></svg>
-  <div class="wrap flex h-[66px] items-center justify-between gap-5 max-lg:pl-[34px] lg:h-[74px]">
+  <div class="wrap flex h-[66px] items-center justify-between gap-3 max-lg:pl-[34px] xl:gap-5 lg:h-[74px]">
     <a href="/" class="flex items-center gap-2.5 lg:gap-[13px]">
       <svg class="size-[30px] flex-none fill-none stroke-oranye [stroke-linecap:round] [stroke-linejoin:round] lg:size-9" stroke-width="3" viewBox="0 0 64 64"><path d="M32 10v44M20 56h24M10 20h44"/><circle cx="32" cy="8" r="2.5"/><path d="M14 20 6 38M14 20l8 18M50 20l-8 18M50 20l8 18"/><path d="M6 38a8 4 0 0 0 16 0zM42 38a8 4 0 0 0 16 0z"/></svg>
       <div>
@@ -40,16 +40,17 @@
       <span class="mx-auto my-1 block h-[2.5px] w-5 rounded-sm bg-white"></span>
     </button>
 
-    <nav id="menu" class="hidden items-center gap-1 max-lg:absolute max-lg:inset-x-0 max-lg:top-[66px] max-lg:flex-col max-lg:items-stretch max-lg:gap-0 max-lg:border-t-[3px] max-lg:border-oranye max-lg:bg-hijau-tua max-lg:px-6 max-lg:pb-[22px] max-lg:pt-2.5 max-lg:shadow-[0_14px_24px_rgba(5,43,29,.35)] lg:flex">
-      <a href="/" class="border-b-[3px] {{on:beranda}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Beranda</a>
-      <a href="/pimpinan" class="border-b-[3px] {{on:pimpinan}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Pimpinan</a>
-      <a href="/tim" class="border-b-[3px] {{on:tim}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Tim</a>
-      <a href="/layanan" class="border-b-[3px] {{on:layanan}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Layanan</a>
-      <a href="/pengalaman" class="border-b-[3px] {{on:pengalaman}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Pengalaman</a>
-      <a href="/kontak" class="border-b-[3px] {{on:kontak}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1.5 lg:py-2.5 xl:px-2.5">Kontak</a>
-      <a href="/company-profile.pdf" target="_blank" rel="noopener" class="btn btn-garis-putih ml-1.5 whitespace-nowrap !border-white/50 !px-4 !py-3 !text-[12.5px] max-lg:ml-0 max-lg:mt-3.5 lg:max-xl:hidden">Company Profile</a>
-      <a href="/konsultasi" class="btn btn-oranye ml-1.5 whitespace-nowrap !px-4 !py-3 !text-[12.5px] max-lg:ml-0 max-lg:mt-3.5">Konsultasi</a>
-      <a href="/admin/login" class="btn btn-garis-putih ml-1.5 whitespace-nowrap !border-white/50 !px-4 !py-3 !text-[12.5px] max-lg:ml-0 max-lg:mt-3.5">Login</a>
+    <nav id="menu" class="hidden items-center gap-0.5 xl:gap-1 max-lg:absolute max-lg:inset-x-0 max-lg:top-[66px] max-lg:flex-col max-lg:items-stretch max-lg:gap-0 max-lg:border-t-[3px] max-lg:border-oranye max-lg:bg-hijau-tua max-lg:px-6 max-lg:pb-[22px] max-lg:pt-2.5 max-lg:shadow-[0_14px_24px_rgba(5,43,29,.35)] lg:flex">
+      <a href="/" class="border-b-[3px] {{on:beranda}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Beranda</a>
+      <a href="/pimpinan" class="border-b-[3px] {{on:pimpinan}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Pimpinan</a>
+      <a href="/tim" class="border-b-[3px] {{on:tim}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Tim</a>
+      <a href="/layanan" class="border-b-[3px] {{on:layanan}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Layanan</a>
+      <a href="/pengalaman" class="border-b-[3px] {{on:pengalaman}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Pengalaman</a>
+      <a href="/berita" class="border-b-[3px] {{on:berita}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Berita</a>
+      <a href="/kontak" class="border-b-[3px] {{on:kontak}} whitespace-nowrap px-1 py-[15px] text-[12.5px] font-bold uppercase tracking-[.05em] text-white/90 hover:border-oranye hover:text-white max-lg:border-b-0 max-lg:shadow-[inset_0_-1px_0_rgba(255,255,255,.14)] lg:px-1 lg:py-2.5 xl:px-2.5">Kontak</a>
+      <a href="/company-profile.pdf" target="_blank" rel="noopener" class="btn btn-garis-putih ml-1.5 whitespace-nowrap !border-white/50 !px-4 !py-3 !text-[12.5px] lg:max-xl:!px-3 max-lg:ml-0 max-lg:mt-3.5 lg:max-2xl:hidden">Company Profile</a>
+      <a href="/konsultasi" class="btn btn-oranye ml-1.5 whitespace-nowrap !px-4 !py-3 !text-[12.5px] lg:max-xl:!px-3 max-lg:ml-0 max-lg:mt-3.5">Konsultasi</a>
+      <a href="/admin/login" class="btn btn-garis-putih ml-1.5 whitespace-nowrap !border-white/50 !px-4 !py-3 !text-[12.5px] lg:max-xl:!px-3 max-lg:ml-0 max-lg:mt-3.5">Login</a>
     </nav>
   </div>
 </header>

@@ -21,6 +21,12 @@
   status = 200
   force = true
 
+# Alamat satu berita (/berita/judul-123) memakai satu halaman yang sama; isinya diambil dari API.
+[[redirects]]
+  from = "/berita/*"
+  to = "/baca-berita"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
