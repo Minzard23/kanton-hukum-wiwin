@@ -1,0 +1,34 @@
+<!--{"title":"Calon Klien | Panel Kantor Hukum Wiwin & Rekan","layout":"admin","nav":"klien","scripts":["/js/admin/dashboard.js"]}-->
+{{partial:admin-header}}
+<main class="mx-auto max-w-[1180px] px-[18px] py-7 sm:px-6">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold sm:text-[28px]">Calon Klien</h1>
+      <p class="mt-1 text-sm text-mute">Permintaan konsultasi yang masuk dari formulir di website.</p>
+    </div>
+  </div>
+
+  <!-- Ringkasan: klik untuk menyaring -->
+  <div id="stats" class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></div>
+
+  <!-- Pencarian -->
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row">
+    <input id="cari" class="isian sm:max-w-[360px]" type="search" placeholder="Cari nama, nomor HP, atau layanan" aria-label="Cari">
+    <select id="filter-status" class="isian sm:max-w-[200px]" aria-label="Saring status">
+      <option value="">Semua status</option>
+      <option value="baru">Baru</option>
+      <option value="dihubungi">Dihubungi</option>
+      <option value="dijadwalkan">Dijadwalkan</option>
+      <option value="selesai">Selesai</option>
+      <option value="tidak_lanjut">Tidak lanjut</option>
+    </select>
+  </div>
+
+  <div id="daftar" class="overflow-hidden rounded-xl border border-garis bg-white"></div>
+  <div id="halaman" class="mt-4 flex items-center justify-between gap-3 text-sm text-mute"></div>
+</main>
+
+<!-- Jendela detail calon klien -->
+<dialog id="dlg-detail" class="m-auto max-h-[92vh] w-[min(640px,calc(100%-24px))] overflow-y-auto rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
+  <div id="detail-isi" class="p-5 sm:p-7"></div>
+</dialog>

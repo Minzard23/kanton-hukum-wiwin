@@ -1,0 +1,38 @@
+<header class="bg-hijau text-white shadow-[0_4px_18px_rgba(7,56,38,.28)]">
+  <div class="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-[18px] py-3 sm:px-6">
+    <div class="flex items-center gap-6">
+      <a href="/admin/" class="flex items-center gap-2.5">
+        <svg class="size-8 flex-none fill-none stroke-oranye [stroke-linecap:round] [stroke-linejoin:round]" stroke-width="3" viewBox="0 0 64 64"><path d="M32 10v44M20 56h24M10 20h44"/><circle cx="32" cy="8" r="2.5"/><path d="M14 20 6 38M14 20l8 18M50 20l-8 18M50 20l8 18"/><path d="M6 38a8 4 0 0 0 16 0zM42 38a8 4 0 0 0 16 0z"/></svg>
+        <div><b class="block whitespace-nowrap text-sm font-extrabold leading-none tracking-[.02em]">PANEL KANTOR</b><small class="mt-1 block whitespace-nowrap text-[9.5px] font-semibold uppercase leading-none tracking-[.2em] text-oranye">Wiwin &amp; Rekan</small></div>
+      </a>
+      <nav class="flex items-center gap-1 whitespace-nowrap text-[12.5px] font-bold uppercase tracking-[.05em]">
+        <a href="/admin/" class="border-b-[3px] {{on:klien}} px-2.5 py-2 hover:border-oranye">Calon Klien</a>
+        <a id="nav-akun" href="/admin/akun" class="hidden border-b-[3px] {{on:akun}} px-2.5 py-2 hover:border-oranye">Akun Tim</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <a href="/" target="_blank" rel="noopener" class="hidden text-xs font-semibold text-white/80 hover:text-white sm:inline">Lihat website ↗</a>
+      <span id="nav-user" class="hidden font-semibold text-white/90 sm:inline"></span>
+      <button id="btn-ganti-pw" type="button" class="rounded-lg border border-white/40 px-3 py-2 text-xs font-bold hover:bg-white hover:text-hijau-tua">Ganti Password</button>
+      <button id="btn-keluar" type="button" class="rounded-lg bg-oranye px-3 py-2 text-xs font-bold hover:bg-oranye-tua">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<!-- Jendela ganti password (dipakai semua halaman admin) -->
+<dialog id="dlg-pw" class="m-auto w-[min(440px,calc(100%-32px))] rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
+  <form id="form-pw" class="p-6 sm:p-7" novalidate>
+    <h3 class="text-xl font-extrabold">Ganti Password</h3>
+    <div class="mt-5 grid gap-4">
+      <div><label class="label" for="pw-lama">Password lama</label><input class="isian" id="pw-lama" type="password" autocomplete="current-password"></div>
+      <div><label class="label" for="pw-baru">Password baru</label><input class="isian" id="pw-baru" type="password" autocomplete="new-password"><p class="mt-1.5 text-xs text-mute">Minimal 10 karakter, harus ada huruf dan angka.</p></div>
+      <div id="pw-error" class="hidden text-[13px] font-semibold text-[#b3261e]" role="alert"></div>
+    </div>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" id="pw-batal" class="btn btn-garis-hijau !px-5 !py-3">Batal</button>
+      <button type="submit" class="btn btn-hijau !px-5 !py-3">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[100] hidden -translate-x-1/2 rounded-lg bg-hijau-tua px-5 py-3 text-sm font-semibold text-white shadow-lg" role="status"></div>

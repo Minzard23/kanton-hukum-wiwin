@@ -1,0 +1,48 @@
+<!--{"title":"Akun Tim | Panel Kantor Hukum Wiwin & Rekan","layout":"admin","nav":"akun","scripts":["/js/admin/akun.js"]}-->
+{{partial:admin-header}}
+<main class="mx-auto max-w-[1180px] px-[18px] py-7 sm:px-6">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold sm:text-[28px]">Akun Tim</h1>
+      <p class="mt-1 text-sm text-mute">Setiap anggota tim punya akun sendiri. Hanya admin yang bisa mengelola halaman ini.</p>
+    </div>
+    <button id="btn-tambah" type="button" class="btn btn-oranye !py-3">+ Tambah Akun</button>
+  </div>
+
+  <div id="daftar" class="overflow-hidden rounded-xl border border-garis bg-white"></div>
+</main>
+
+<!-- Jendela tambah akun -->
+<dialog id="dlg-tambah" class="m-auto w-[min(480px,calc(100%-24px))] rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
+  <form id="form-tambah" class="p-6 sm:p-7" novalidate>
+    <h3 class="text-xl font-extrabold">Tambah Akun</h3>
+    <div class="mt-5 grid gap-4">
+      <div><label class="label" for="t-nama">Nama</label><input class="isian" id="t-nama" maxlength="100" autocomplete="off"></div>
+      <div><label class="label" for="t-email">Email (dipakai untuk login)</label><input class="isian" id="t-email" type="email" autocomplete="off"></div>
+      <div><label class="label" for="t-pw">Password awal</label><input class="isian" id="t-pw" type="text" autocomplete="off"><p class="mt-1.5 text-xs text-mute">Minimal 10 karakter, ada huruf dan angka. Berikan ke yang bersangkutan lalu minta langsung diganti lewat tombol "Ganti Password".</p></div>
+      <div><label class="label" for="t-role">Peran</label>
+        <select class="isian" id="t-role"><option value="staf">Staf (lihat dan tindak lanjut calon klien)</option><option value="admin">Admin (juga kelola akun dan hapus data)</option></select></div>
+      <div id="t-error" class="hidden text-[13px] font-semibold text-[#b3261e]" role="alert"></div>
+    </div>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" id="t-batal" class="btn btn-garis-hijau !px-5 !py-3">Batal</button>
+      <button type="submit" class="btn btn-hijau !px-5 !py-3">Buat Akun</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Jendela atur ulang password milik orang lain -->
+<dialog id="dlg-reset" class="m-auto w-[min(440px,calc(100%-24px))] rounded-xl p-0 shadow-2xl backdrop:bg-black/50">
+  <form id="form-reset" class="p-6 sm:p-7" novalidate>
+    <h3 class="text-xl font-extrabold">Atur Ulang Password</h3>
+    <p id="r-untuk" class="mt-1.5 text-sm text-mute"></p>
+    <div class="mt-5 grid gap-4">
+      <div><label class="label" for="r-pw">Password baru</label><input class="isian" id="r-pw" type="text" autocomplete="off"><p class="mt-1.5 text-xs text-mute">Orang tersebut otomatis keluar dari semua perangkat dan harus login dengan password baru ini.</p></div>
+      <div id="r-error" class="hidden text-[13px] font-semibold text-[#b3261e]" role="alert"></div>
+    </div>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" id="r-batal" class="btn btn-garis-hijau !px-5 !py-3">Batal</button>
+      <button type="submit" class="btn btn-hijau !px-5 !py-3">Simpan</button>
+    </div>
+  </form>
+</dialog>

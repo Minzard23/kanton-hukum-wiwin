@@ -1,0 +1,24 @@
+{
+  "name": "kantor-hukum-wiwin-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend (API) Kantor Hukum Wiwin, S.H., M.H. & Rekan",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

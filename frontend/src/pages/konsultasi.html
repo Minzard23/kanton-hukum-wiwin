@@ -1,0 +1,57 @@
+<!--{"title":"Konsultasi Hukum | Kantor Hukum Wiwin & Rekan","description":"Jadwalkan konsultasi hukum dengan Kantor Hukum Wiwin, S.H., M.H. & Rekan di Baleendah, Kabupaten Bandung.","nav":"konsultasi","banner":"Konsultasi Hukum","crumb":"Konsultasi","scripts":["/js/konsultasi.js"]}-->
+<section id="konsultasi" class="py-[60px] sm:py-[84px]">
+  <div class="wrap">
+    <div class="mx-auto mb-11 max-w-[680px] text-center">
+      <h2 class="text-[28px] font-extrabold sm:text-4xl">Jadwalkan Konsultasi Hukum</h2>
+      <span class="garis-oranye mx-auto"></span>
+      <p class="mt-3 text-mute">Isi formulir berikut. Permintaan Anda akan diterima langsung oleh kantor kami.</p>
+    </div>
+
+    <div class="grid overflow-hidden rounded-[14px] shadow-[0_18px_50px_rgba(5,43,29,.14)] lg:grid-cols-[1.1fr_.9fr]">
+      <div class="bg-white px-[22px] py-7 sm:p-11">
+        <!-- FORMULIR: dikirim ke backend (POST /api/konsultasi) oleh src/js/konsultasi.js -->
+        <form id="form-konsultasi" novalidate>
+          <h3 class="text-[26px] font-extrabold">Formulir Konsultasi</h3>
+          <div class="mt-6 grid gap-[18px]">
+            <div><label class="label" for="nama">Nama Lengkap <em class="not-italic text-oranye-tua">*</em></label><input class="isian" id="nama" name="nama" autocomplete="name" maxlength="100" placeholder="Nama Anda"></div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div><label class="label" for="telepon">No. Handphone <em class="not-italic text-oranye-tua">*</em></label><input class="isian" id="telepon" name="telepon" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xx-xxxx-xxxx"></div>
+              <div><label class="label" for="tanggal">Tanggal Konsultasi <em class="not-italic text-oranye-tua">*</em></label><input class="isian" id="tanggal" name="tanggal" type="date"></div>
+            </div>
+            <div><label class="label" for="layanan">Jenis Layanan <em class="not-italic text-oranye-tua">*</em></label>
+              <select class="isian" id="layanan" name="layanan"><option value="">Pilih</option><option>Konsultasi Hukum</option><option>Mediasi</option><option>Pendampingan</option><option>Konsiliasi</option><option>Arbitrase</option><option>Litigasi Perdata</option><option>Litigasi Pidana</option><option>Lainnya / belum tahu</option></select></div>
+            <div><label class="label" for="deskripsi">Deskripsi Permasalahan <em class="not-italic text-oranye-tua">*</em></label><textarea class="isian min-h-[110px] resize-y" id="deskripsi" name="deskripsi" maxlength="2000" placeholder="Ceritakan secara singkat permasalahan Anda"></textarea></div>
+
+            <!-- Kolom jebakan untuk bot: disembunyikan dari manusia. Jangan dihapus. -->
+            <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+            <div class="text-[12.5px] leading-normal text-mute">Mohon tidak mencantumkan nomor KTP, data keuangan, atau dokumen rahasia pada formulir ini. Detail akan dibahas langsung saat konsultasi.</div>
+            <div id="form-error" class="hidden text-[13px] font-semibold leading-[1.4] text-[#b3261e]" role="alert"></div>
+            <button id="form-kirim" class="btn btn-oranye" type="submit">Kirim Permintaan Konsultasi</button>
+          </div>
+        </form>
+
+        <!-- Tampil setelah formulir berhasil terkirim -->
+        <div id="form-sukses" class="hidden text-center" role="status">
+          <i class="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-hijau"><svg class="ikon size-8" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
+          <h3 class="text-[26px] font-extrabold">Permintaan terkirim</h3>
+          <p class="mt-3 text-[#2d3f44]">Terima kasih. Permintaan konsultasi Anda sudah diterima kantor kami. Agar lebih cepat ditanggapi, Anda bisa melanjutkan lewat WhatsApp.</p>
+          <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <a id="wa-lanjut" class="btn btn-oranye" href="#" target="_blank" rel="noopener">Lanjut via WhatsApp</a>
+            <a class="btn btn-garis-hijau" href="/">Kembali ke Beranda</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative overflow-hidden bg-hijau-tua px-[22px] py-7 text-white sm:p-11 after:absolute after:-bottom-10 after:-right-10 after:size-[110px] after:rounded-full after:bg-oranye after:opacity-95 after:content-[''] sm:after:-bottom-[70px] sm:after:-right-[70px] sm:after:size-[230px]">
+        <h3 class="text-[26px] font-extrabold !text-white">Alur Konsultasi</h3>
+        <p class="mt-2.5 text-[15px] text-[#cfe8dc]">Tiga langkah sederhana untuk menjadwalkan konsultasi.</p>
+        <div class="relative z-[1] mt-[26px] grid gap-[22px]">
+      <div class="flex items-start gap-4"><i class="grid size-11 flex-none place-items-center rounded-full bg-oranye text-lg font-extrabold not-italic leading-none text-white">1</i><div><small class="block text-[10.5px] font-bold uppercase leading-none tracking-[.2em] text-[#9fd2b9]">Langkah 1</small><b class="mt-1.5 block text-[15.5px] font-bold leading-[1.4]">Isi formulir</b><p class="mt-1.5 text-sm leading-[1.55] text-[#cfe8dc]">Lengkapi nama, nomor HP, tanggal, dan ringkasan singkat permasalahan Anda.</p></div></div>
+      <div class="flex items-start gap-4"><i class="grid size-11 flex-none place-items-center rounded-full bg-oranye text-lg font-extrabold not-italic leading-none text-white">2</i><div><small class="block text-[10.5px] font-bold uppercase leading-none tracking-[.2em] text-[#9fd2b9]">Langkah 2</small><b class="mt-1.5 block text-[15.5px] font-bold leading-[1.4]">Data tersimpan di kantor</b><p class="mt-1.5 text-sm leading-[1.55] text-[#cfe8dc]">Permintaan Anda langsung tercatat di sistem kantor. Setelah itu Anda bisa melanjutkan lewat WhatsApp.</p></div></div>
+      <div class="flex items-start gap-4"><i class="grid size-11 flex-none place-items-center rounded-full bg-oranye text-lg font-extrabold not-italic leading-none text-white">3</i><div><small class="block text-[10.5px] font-bold uppercase leading-none tracking-[.2em] text-[#9fd2b9]">Langkah 3</small><b class="mt-1.5 block text-[15.5px] font-bold leading-[1.4]">Tunggu konfirmasi</b><p class="mt-1.5 text-sm leading-[1.55] text-[#cfe8dc]">Kantor menindaklanjuti lewat WhatsApp atau telepon untuk mengatur waktu konsultasi.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

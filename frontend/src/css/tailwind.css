@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@config "../../tailwind.config.js";
+@source "../../build.js";
+
+/* ---- Font Montserrat (file ada di public/fonts) ---- */
+@font-face { font-family: Montserrat; font-weight: 400; src: url(/fonts/montserrat-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Montserrat; font-weight: 500; src: url(/fonts/montserrat-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Montserrat; font-weight: 600; src: url(/fonts/montserrat-latin-600-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Montserrat; font-weight: 700; src: url(/fonts/montserrat-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Montserrat; font-weight: 800; src: url(/fonts/montserrat-latin-800-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Montserrat; font-weight: 500; font-style: italic; src: url(/fonts/montserrat-latin-500-italic.woff2) format("woff2"); font-display: swap; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { @apply font-sans font-medium text-ink antialiased; line-height: 1.65; }
+  h1, h2, h3, h4 { @apply text-hijau-tua; line-height: 1.2; letter-spacing: -0.01em; }
+}
+
+/* ---- Komponen kecil yang dipakai berulang (supaya HTML tidak terlalu panjang) ---- */
+@layer components {
+  .wrap { width: min(1180px, 100% - 36px); margin-inline: auto; }
+  @media (min-width: 640px) { .wrap { width: min(1180px, 100% - 48px); } }
+
+  .eyebrow { @apply text-xs font-bold uppercase text-oranye-tua; letter-spacing: 0.22em; line-height: 1; }
+  .garis-oranye { @apply block h-1 w-14 rounded-sm bg-oranye mt-4; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2.5 rounded-lg border-2 border-transparent px-6 py-3.5 text-sm font-bold transition cursor-pointer; letter-spacing: 0.02em; line-height: 1; }
+  .btn-oranye { @apply bg-oranye text-white hover:bg-oranye-tua; }
+  .btn-hijau { @apply bg-hijau text-white hover:bg-hijau-tua; }
+  .btn-garis-putih { @apply border-white text-white hover:bg-white hover:text-hijau-tua; }
+  .btn-garis-hijau { @apply border-hijau text-hijau hover:bg-hijau hover:text-white; }
+
+  .kartu { @apply rounded-xl border border-garis bg-white; }
+
+  /* Daftar centang oranye */
+  .daftar-centang { @apply grid gap-3 list-none; }
+  .daftar-centang li { @apply flex items-start gap-3 text-[15.5px] font-semibold; }
+  .daftar-centang li::before {
+    content: ""; @apply mt-0.5 size-[22px] flex-none rounded-full bg-oranye;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+    background-position: center; background-size: 14px; background-repeat: no-repeat;
+  }
+
+  /* Daftar misi bernomor */
+  .daftar-misi { @apply grid gap-3 list-none; counter-reset: m; }
+  .daftar-misi li { @apply flex gap-3.5 text-[15px] font-semibold; line-height: 1.5; counter-increment: m; }
+  .daftar-misi li::before { content: counter(m); @apply grid size-[30px] flex-none place-items-center rounded-full bg-hijau text-sm font-extrabold text-white; }
+
+  /* Daftar bertanda § */
+  .daftar-pasal li { @apply flex items-center gap-3.5 border-t border-white/20 py-3 text-[15.5px] font-bold; }
+  .daftar-pasal li::before { content: "§"; @apply grid size-[34px] flex-none place-items-center rounded-full bg-oranye text-[17px] font-extrabold text-white; }
+  .daftar-pasal.terang li { @apply border-garis text-hijau-tua; }
+  .daftar-pasal.terang li::before { @apply bg-hijau; }
+
+  /* Ikon garis putih di dalam lingkaran */
+  .ikon { @apply fill-none stroke-white; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Isian formulir (dipakai di formulir publik dan panel admin) */
+  .label { @apply mb-2 block text-[12.5px] font-bold text-hijau-tua; letter-spacing: 0.03em; line-height: 1; }
+  .isian { @apply w-full rounded-lg border-[1.5px] border-[#cdd9d4] bg-white px-3.5 py-3 text-[15px] text-ink outline-none; }
+  .isian:focus { @apply border-hijau; box-shadow: 0 0 0 3px rgb(11 93 65 / 0.15); }
+}
+
+/* ---- Slideshow hero beranda (foto gedung ganti tiap 5 detik) ---- */
+.hero-bg { z-index: 0; isolation: isolate; }
+.hero-bg > i { position: absolute; inset: 0; background-size: cover; background-position: 50% 38%; opacity: 0; z-index: 0; will-change: opacity, transform; backface-visibility: hidden; }
+.hero-bg > i.prev { opacity: 1; z-index: 1; animation: kbA 12s linear forwards; }
+.hero-bg > i.on { opacity: 1; z-index: 2; transition: opacity 1.8s ease-in-out; animation: kbA 12s linear forwards; }
+.hero-bg > i:nth-child(even).on, .hero-bg > i:nth-child(even).prev { animation-name: kbB; }
+@keyframes kbA { from { transform: scale(1.04) translate3d(1.2%, 0, 0); } to { transform: scale(1.14) translate3d(-1.8%, -0.8%, 0); } }
+@keyframes kbB { from { transform: scale(1.04) translate3d(-1.2%, 0, 0); } to { transform: scale(1.14) translate3d(1.8%, -0.8%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-bg > i.on, .hero-bg > i.prev { animation: none; } }
+.hero-dots button { width: 34px; height: 5px; border: 0; border-radius: 3px; background: rgb(255 255 255 / 0.4); cursor: pointer; padding: 0; }
+.hero-dots button.on { background: #ffa200; }
+
+/* Nomor besar di pojok kartu layanan */
+.kartu-nomor::after { content: attr(data-n); @apply absolute right-[18px] top-2.5 text-[54px] font-extrabold text-hijau-muda; line-height: 1; }
