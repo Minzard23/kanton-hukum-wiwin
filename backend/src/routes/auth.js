@@ -18,7 +18,7 @@ router.post('/login', limits.login, async (req, res) => {
   const fail = () => res.status(401).json({ error: 'Email atau password salah.' });
   if (em.error || typeof password !== 'string' || password.length > 200) return fail();
 
-  const user = await db.get('SELECT * FROM users WHERE email = ?', [em.value]);
+  const user = await db.get('SELECT * FROM users WHERE lower(email) = lower(?)', [em.value]);
   const ok = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
   if (!user || !user.aktif || !ok) return fail();
 

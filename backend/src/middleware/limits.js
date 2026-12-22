@@ -2,8 +2,17 @@
 const { rateLimit } = require('express-rate-limit');
 const config = require('../config');
 
+// Website (Netlify) meneruskan permintaan /api ke server ini lewat proxy, jadi alamat IP yang terlihat adalah
+// milik Netlify. IP asli pengunjung dikirim Netlify di header ini; dipakai supaya pembatas menghitung per pengunjung.
+function visitorKey(req) {
+  const h = config.trustNetlifyIp && req.headers['x-nf-client-connection-ip'];
+  return (typeof h === 'string' && h.trim()) || req.ip;
+}
+
 function make(windowMs, limit, error) {
   return rateLimit({
+    keyGenerator: visitorKey,
+    validate: { ip: false, keyGeneratorIpFallback: false },
     windowMs,
     limit,
     standardHeaders: 'draft-8',

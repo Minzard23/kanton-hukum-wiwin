@@ -23,12 +23,12 @@ router.post('/', async (req, res) => {
   if (pw.error) return res.status(400).json({ error: pw.error });
   const r = ROLES.includes(role) ? role : 'staf';
 
-  if (await db.get('SELECT 1 FROM users WHERE email = ?', [em.value])) {
+  if (await db.get('SELECT 1 FROM users WHERE lower(email) = lower(?)', [em.value])) {
     return res.status(409).json({ error: 'Email itu sudah terdaftar.' });
   }
   const hash = await bcrypt.hash(pw.value, 12);
-  const info = await db.run('INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)', [n, em.value, hash, r]);
-  res.status(201).json(publicUser(await db.get('SELECT * FROM users WHERE id = ?', [info.lastInsertRowid])));
+  const newId = await db.insert('INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)', [n, em.value, hash, r]);
+  res.status(201).json(publicUser(await db.get('SELECT * FROM users WHERE id = ?', [newId])));
 });
 
 router.patch('/:id', async (req, res) => {
@@ -53,7 +53,7 @@ router.patch('/:id', async (req, res) => {
   const adminTurun = user.role === 'admin' && (role !== 'admin' || !aktif);
   if (adminTurun) {
     if (id === req.user.id) return res.status(400).json({ error: 'Anda tidak bisa menurunkan atau menonaktifkan akun Anda sendiri.' });
-    const sisa = (await db.get("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND aktif = 1 AND id != ?", [id])).n;
+    const sisa = (await db.get("SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin' AND aktif = 1 AND id != ?", [id])).n;
     if (sisa < 1) return res.status(400).json({ error: 'Harus tersisa minimal satu admin aktif.' });
   }
 

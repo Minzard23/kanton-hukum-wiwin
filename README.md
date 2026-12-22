@@ -4,7 +4,7 @@ Dua folder terpisah:
 
 | Folder | Isi | Teknologi |
 |---|---|---|
-| `backend/` | Server dan database: login, data calon klien dari formulir, akun tim | Node.js + Express + libSQL (SQLite di laptop, Turso saat online) |
+| `backend/` | Server dan database: login, data calon klien dari formulir, akun tim | Node.js + Express + Postgres (Neon saat online, versi bawaan di laptop) |
 | `frontend/` | Tampilan: website publik + panel admin | HTML + Tailwind CSS |
 
 Mencari sesuatu? **Masalah data / login / API → `backend/`. Masalah tampilan / teks / warna → `frontend/`.**
@@ -54,7 +54,7 @@ Backend otomatis menayangkan hasil build frontend (`frontend/dist`), jadi cukup 
 - `src/routes/konsultasi.js` formulir publik + daftar calon klien (privat)
 - `src/routes/users.js` kelola akun tim (khusus admin)
 - `src/db.js` koneksi dan definisi tabel database (tabel baru ditambah di bagian `SCHEMA`)
-- `src/index.js` pintu masuk untuk Vercel; `src/server.js` pintu masuk untuk laptop
+- `src/server.js` pintu masuk server (laptop dan Render)
 - `src/middleware/auth.js` pengecekan login dan hak akses
 - `tests/` tes otomatis: `npm test`
 
@@ -62,25 +62,33 @@ Backend otomatis menayangkan hasil build frontend (`frontend/dist`), jadi cukup 
 
 Password di-hash (bcrypt), login lewat cookie httpOnly, perlindungan CSRF, pembatas percobaan login dan pengiriman formulir, validasi semua isian, header keamanan (helmet), data privat tidak di-cache, akun nonaktif langsung kehilangan akses. Peran: **admin** (kelola akun, hapus data) dan **staf** (lihat dan tindak lanjut calon klien).
 
-Saat online (production): wajib HTTPS, `NODE_ENV=production` dan `JWT_SECRET` yang kuat (Vercel sudah HTTPS otomatis). Jangan unggah file `.env` dan folder `data/` ke GitHub (sudah dikecualikan di `.gitignore`).
+Saat online (production): wajib HTTPS (Netlify dan Render sudah otomatis), `NODE_ENV=production`, `JWT_SECRET` yang kuat, dan `DATABASE_URL`. Jangan unggah file `.env` dan folder `data/` ke GitHub (sudah dikecualikan di `.gitignore`).
 
-## Online lewat Vercel
+## Online (gratis): Netlify + Render + Neon
 
-Di Vercel, file tidak bisa dipakai menyimpan data, jadi saat online database memakai **Turso** (gratis untuk skala kecil). Di laptop tetap memakai file `backend/data/kantor.db`, tidak perlu akun apa pun.
+Tiga layanan, masing-masing satu tugas:
 
-Susunan: satu proyek Vercel dari root repo ini. `vercel.json` membangun `frontend/` menjadi halaman statis, dan semua alamat `/api/*` dijalankan oleh `api/index.js` yang memanggil aplikasi Express di `backend/`.
+| Bagian | Layanan | Isi |
+|---|---|---|
+| Tampilan website | **Netlify** | hasil build `frontend/` (pengaturan: `netlify.toml`) |
+| Server / API | **Render** (paket Free) | aplikasi Express di `backend/` (pengaturan: `render.yaml`) |
+| Database | **Neon** (Postgres Free) | data calon klien dan akun admin |
 
-1. **Buat database Turso** (turso.tech, atau lewat Vercel: Storage > Turso). Salin dua nilai: URL (`libsql://nama-db-akun.turso.io`) dan token akses.
-2. **Impor repo ke Vercel** (Add New > Project > pilih repo ini). Biarkan semua pengaturan build kosong, sudah diatur di `vercel.json`.
-3. **Isi Environment Variables** di Settings > Environment Variables (Production):
-   - `NODE_ENV` = `production`
-   - `JWT_SECRET` = teks acak panjang (buat dengan: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
-   - `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` dari langkah 1
-   - `WA_NUMBER` = `6281321085118`
-4. **Deploy.** Tabel database dibuat otomatis saat alamat API pertama kali dipanggil.
-5. **Buat akun admin pertama.** Dari laptop, di folder `backend`, isi `.env` dengan `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, lalu jalankan `npm run seed`. Setelah itu hapus `ADMIN_PASSWORD` dari `.env`, dan kembalikan `TURSO_*` ke kosong kalau mau kembali bekerja dengan database lokal.
+Netlify meneruskan semua alamat `/api/*` ke Render, jadi bagi pengunjung semuanya satu alamat dan login bekerja normal.
 
-Catatan: paket Vercel gratis (Hobby) hanya untuk penggunaan non-komersial. Untuk website kantor hukum yang dipakai untuk usaha, cek syarat Vercel; kemungkinan perlu paket berbayar. Cadangkan data Turso secara berkala.
+**Urutan pemasangan**
+1. **Neon**: buat akun dan project baru (pilih region terdekat, mis. Singapore). Salin *connection string* (diawali `postgresql://...`).
+2. **Render**: New > Blueprint > pilih repo ini. `render.yaml` sudah mengatur semuanya, `JWT_SECRET` dibuat otomatis. Isi satu variabel: `DATABASE_URL` = connection string dari Neon. Catat alamat layanannya (`https://....onrender.com`).
+3. **Netlify**: Add new site > Import from Git > pilih repo ini (pengaturan build dibaca dari `netlify.toml`). Kalau alamat Render di langkah 2 berbeda dari `kantor-hukum-wiwin-api.onrender.com`, ganti di `netlify.toml` bagian `[[redirects]]` lalu push.
+4. **Akun admin pertama**: dari laptop, di folder `backend`, isi `.env` dengan `DATABASE_URL` (dari Neon), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, lalu `npm run seed`. Setelah itu hapus `ADMIN_PASSWORD` dan `DATABASE_URL` dari `.env` (supaya laptop kembali memakai database lokal).
+
+**Yang perlu diketahui**
+- Server Free di Render tidur kalau 15 menit tidak dipakai. Akses pertama setelah sepi bisa 30 sampai 60 detik. Halaman konsultasi otomatis "membangunkan" server begitu dibuka.
+- Neon Free: database ikut tidur kalau sepi, bangun sendiri dalam sekitar satu detik.
+- Cadangkan data secara berkala (Neon punya fitur export/backup di dashboard).
+- Syarat paket gratis tiap layanan bisa berubah. Cek syarat pemakaian komersial di situs masing-masing sebelum dipakai resmi.
+
+**Di laptop** tidak perlu akun apa pun: kalau `DATABASE_URL` kosong, data disimpan di folder `backend/data/kantor-db` (Postgres bawaan yang jalan di dalam Node).
 
 ## Tahap berikutnya (belum dibuat)
 

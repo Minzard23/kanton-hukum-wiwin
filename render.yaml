@@ -1,0 +1,22 @@
+# Pengaturan Render (server/API). Dipakai lewat: Render > New > Blueprint > pilih repo ini.
+services:
+  - type: web
+    name: kantor-hukum-wiwin-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true     # dibuat acak oleh Render, tidak perlu diketik
+      - key: WA_NUMBER
+        value: "6281321085118"
+      - key: DATABASE_URL
+        sync: false             # diisi sendiri di dashboard Render: alamat Postgres dari Neon

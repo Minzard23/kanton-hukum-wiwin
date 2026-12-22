@@ -17,7 +17,7 @@ const { clean, validateEmail, validatePassword } = require('../src/utils/validat
     process.exit(1);
   }
 
-  const ada = await db.get('SELECT id FROM users WHERE email = ?', [em.value]);
+  const ada = await db.get('SELECT id FROM users WHERE lower(email) = lower(?)', [em.value]);
   if (ada) {
     console.log(`Akun ${em.value} sudah ada, tidak ada yang diubah.`);
     process.exit(0);
@@ -27,5 +27,6 @@ const { clean, validateEmail, validatePassword } = require('../src/utils/validat
   await db.run("INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, 'admin')", [nama, em.value, hash]);
   console.log(`Akun admin dibuat: ${em.value}`);
   console.log('Sekarang HAPUS isi ADMIN_PASSWORD dari file .env supaya tidak tersimpan polos.');
-  console.log(`(database: ${config.dbUrl.replace(/\/\/.*@/, '//')})`);
+  console.log(`(database: ${config.databaseUrl ? 'Postgres online' : 'file lokal'})`);
+  await db.close();
 })();

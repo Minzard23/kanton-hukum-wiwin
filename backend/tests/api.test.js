@@ -1,6 +1,8 @@
 // Tes otomatis alur utama. Jalankan:  npm test
 process.env.NODE_ENV = 'test';
 process.env.DB_PATH = ':memory:';
+// Untuk menguji ke Postgres sungguhan: isi TEST_DATABASE_URL (database harus kosong). Kalau tidak, dipakai database sementara di memori.
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || '';
 process.env.JWT_SECRET = 'rahasia-untuk-tes-saja-rahasia-untuk-tes-saja';
 
 const test = require('node:test');
@@ -50,10 +52,10 @@ test('formulir tidak valid ditolak', async () => {
 });
 
 test('kolom jebakan bot tidak menyimpan data', async () => {
-  const before = (await db.get('SELECT COUNT(*) n FROM konsultasi')).n;
+  const before = (await db.get('SELECT COUNT(*)::int n FROM konsultasi')).n;
   const r = await call('POST', '/api/konsultasi', { body: { ...form, website: 'http://spam.com' } });
   assert.equal(r.status, 201);
-  assert.equal((await db.get('SELECT COUNT(*) n FROM konsultasi')).n, before);
+  assert.equal((await db.get('SELECT COUNT(*)::int n FROM konsultasi')).n, before);
 });
 
 test('data calon klien tidak bisa dibuka tanpa login', async () => {

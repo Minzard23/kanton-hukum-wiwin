@@ -22,18 +22,18 @@ router.post('/', limits.konsultasi, async (req, res) => {
   if (v.error) return res.status(400).json({ error: v.error });
 
   const { nama, telepon, tanggal, layanan, deskripsi } = v.value;
-  const info = await db.run(
+  const newId = await db.insert(
     'INSERT INTO konsultasi (nama, telepon, tanggal, layanan, deskripsi) VALUES (?, ?, ?, ?, ?)',
     [nama, telepon, tanggal, layanan, deskripsi],
   );
 
   const pesan =
     `Halo Kantor Hukum Wiwin & Rekan, saya ${nama}. ` +
-    `Saya sudah mengisi formulir konsultasi di website (no. ${info.lastInsertRowid}) ` +
+    `Saya sudah mengisi formulir konsultasi di website (no. ${newId}) ` +
     `untuk layanan ${layanan}, rencana tanggal ${tanggal}.`;
   const wa = `https://wa.me/${config.waNumber}?text=${encodeURIComponent(pesan)}`;
 
-  res.status(201).json({ ok: true, id: info.lastInsertRowid, wa });
+  res.status(201).json({ ok: true, id: newId, wa });
 });
 
 // ---------- PRIVAT: hanya yang sudah login ----------
@@ -44,7 +44,7 @@ const SELECT_ROW = `
   FROM konsultasi k LEFT JOIN users u ON u.id = k.ditangani_oleh`;
 
 router.get('/stats', async (req, res) => {
-  const rows = await db.all('SELECT status, COUNT(*) AS n FROM konsultasi GROUP BY status');
+  const rows = await db.all('SELECT status, COUNT(*)::int AS n FROM konsultasi GROUP BY status');
   const out = { total: 0 };
   STATUS.forEach((s) => (out[s] = 0));
   rows.forEach((r) => { out[r.status] = r.n; out.total += r.n; });
@@ -65,7 +65,7 @@ router.get('/', async (req, res) => {
   const q = clean(String(req.query.q || '')).slice(0, 100);
   if (q) {
     const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-    where.push("(k.nama LIKE ? ESCAPE '\\' OR k.telepon LIKE ? ESCAPE '\\' OR k.layanan LIKE ? ESCAPE '\\')");
+    where.push("(k.nama ILIKE ? ESCAPE '\\' OR k.telepon ILIKE ? ESCAPE '\\' OR k.layanan ILIKE ? ESCAPE '\\')");
     args.push(like, like, like);
   }
 
@@ -73,7 +73,7 @@ router.get('/', async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-  const total = (await db.get(`SELECT COUNT(*) AS n FROM konsultasi k ${w}`, args)).n;
+  const total = (await db.get(`SELECT COUNT(*)::int AS n FROM konsultasi k ${w}`, args)).n;
   const data = await db.all(
     `${SELECT_ROW} ${w} ORDER BY k.created_at DESC, k.id DESC LIMIT ? OFFSET ?`,
     [...args, limit, (page - 1) * limit],
@@ -107,7 +107,7 @@ router.patch('/:id', async (req, res) => {
   }
 
   await db.run(
-    "UPDATE konsultasi SET status = ?, catatan = ?, ditangani_oleh = ?, updated_at = datetime('now') WHERE id = ?",
+    `UPDATE konsultasi SET status = ?, catatan = ?, ditangani_oleh = ?, updated_at = ${db.NOW} WHERE id = ?`,
     [status, catatan, req.user.id, id],
   );
 

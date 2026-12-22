@@ -1,0 +1,27 @@
+# Pengaturan Netlify (tampilan website). Server/API ada di Render, lihat render.yaml.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Semua alamat /api diteruskan ke server di Render. Dari sisi pengunjung tetap satu alamat yang sama,
+# jadi cookie login dan perlindungan CSRF bekerja normal.
+# GANTI bagian "kantor-hukum-wiwin-api" kalau nama layanan di Render berbeda.
+[[redirects]]
+  from = "/api/*"
+  to = "https://kantor-hukum-wiwin-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=15552000; includeSubDomains"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' https: 'unsafe-inline'; upgrade-insecure-requests"

@@ -1,11 +1,11 @@
 // Titik masuk untuk komputer sendiri: menyalakan server.  Jalankan dengan:  npm run dev
-// (Di Vercel yang dipakai adalah src/index.js, bukan file ini.)
+// Di Render dijalankan dengan  npm start  (file yang sama).
 const config = require('./config');
 const app = require('./app');
 const db = require('./db');
 
 (async () => {
-  const row = await db.get("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'");
+  const row = await db.get("SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin'");
   if (row.n === 0) {
     console.warn('\n[!] Belum ada akun admin. Isi ADMIN_EMAIL dan ADMIN_PASSWORD di file .env lalu jalankan:  npm run seed\n');
   }

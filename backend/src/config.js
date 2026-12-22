@@ -11,21 +11,13 @@ let jwtSecret = process.env.JWT_SECRET || '';
 if (isProd && jwtSecret.length < 32) {
   throw new Error('JWT_SECRET wajib diisi (minimal 32 karakter) saat NODE_ENV=production. Lihat .env.example');
 }
-if (isProd && process.env.VERCEL && !process.env.TURSO_DATABASE_URL) {
-  throw new Error('TURSO_DATABASE_URL belum diisi. Di Vercel data tidak bisa disimpan di file, pakai database Turso. Lihat README.md');
+if (isProd && !process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL belum diisi. Saat online, data disimpan di database Postgres (Neon). Lihat README.md');
 }
 if (!jwtSecret) {
   // Saat development, kunci acak dibuat tiap server menyala (akibatnya login hilang saat server restart).
   jwtSecret = crypto.randomBytes(48).toString('hex');
   if (!isTest) console.warn('[config] JWT_SECRET kosong, memakai kunci sementara. Isi di file .env agar login tidak hilang saat restart.');
-}
-
-function dbUrl() {
-  if (process.env.TURSO_DATABASE_URL) return process.env.TURSO_DATABASE_URL;
-  const p = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'kantor.db');
-  if (p === ':memory:') return ':memory:';
-  // Ditulis relatif terhadap folder tempat server dijalankan, dengan garis miring biasa (aman di Windows).
-  return 'file:' + path.relative(process.cwd(), path.resolve(p)).split(path.sep).join('/');
 }
 
 module.exports = {
@@ -38,10 +30,12 @@ module.exports = {
   cookieName: 'kh_token',
   cookieSecure: isProd,
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
-  // Alamat database. Online (Vercel): isi TURSO_DATABASE_URL dan TURSO_AUTH_TOKEN.
-  // Di komputer sendiri: dibiarkan kosong, otomatis memakai file data/kantor.db.
-  dbUrl: dbUrl(),
-  dbToken: process.env.TURSO_AUTH_TOKEN || '',
+  // Database. Online: isi DATABASE_URL (alamat Postgres dari Neon).
+  // Di komputer sendiri: DATABASE_URL dikosongkan, data disimpan di folder data/kantor-db.
+  databaseUrl: process.env.DATABASE_URL || '',
+  dbDir: process.env.DB_PATH || path.join(__dirname, '..', 'data', 'kantor-db'),
+  // Frontend (Netlify) meneruskan permintaan lewat proxy, jadi IP asli pengunjung dibaca dari header Netlify.
+  trustNetlifyIp: process.env.TRUST_NETLIFY_IP !== 'false',
   waNumber: (process.env.WA_NUMBER || '6281321085118').replace(/\D/g, ''),
   // Folder hasil build frontend. Kalau ada, backend ikut menayangkannya (untuk production).
   frontendDist: path.join(__dirname, '..', '..', 'frontend', 'dist'),
