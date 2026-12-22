@@ -5,7 +5,8 @@
   "description": "Frontend (tampilan website dan panel admin) Kantor Hukum Wiwin, S.H., M.H. & Rekan - Tailwind CSS",
   "scripts": {
     "build": "node build.js && tailwindcss -i src/css/tailwind.css -o dist/css/style.css --minify",
-    "dev": "node scripts/dev.js"
+    "dev": "node scripts/dev.js",
+    "build:pages": "npm run build && node scripts/pages.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
