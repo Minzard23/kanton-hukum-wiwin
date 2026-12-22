@@ -45,7 +45,8 @@ function validateKonsultasi(body = {}) {
 }
 
 // ---------- Berita ----------
-const GAMBAR_MAKS = 450 * 1024; // 450 KB setelah dikecilkan di browser
+const GAMBAR_MAKS = 400 * 1024; // per foto, setelah dikecilkan di browser
+const FOTO_MAKS = 5;
 
 // "Judul Berita Ini!" -> "judul-berita-ini"
 function slugify(teks) {
@@ -56,27 +57,31 @@ function slugify(teks) {
   return s || 'berita';
 }
 
-// gambar: undefined = tidak diubah, null = dihapus, string base64 JPEG = foto baru.
-function validateBerita(body = {}, { wajibLengkap = true } = {}) {
+// foto: undefined = tidak diubah. Array (urutan = urutan tampil, yang pertama jadi sampul), isinya
+// { id } untuk foto lama yang dipertahankan, atau { data } (base64 JPEG) untuk foto baru.
+function validateBerita(body = {}) {
   const judul = clean(body.judul);
   const isi = clean(body.isi, { multiline: true });
   if (judul.length < 5 || judul.length > 150) return { error: 'Judul wajib diisi (5 sampai 150 karakter).' };
   if (isi.length < 20 || isi.length > 20000) return { error: 'Isi berita harus 20 sampai 20.000 karakter.' };
 
-  let gambar; // undefined
-  if (body.gambar === null) {
-    gambar = null;
-  } else if (typeof body.gambar === 'string' && body.gambar !== '') {
-    const b64 = body.gambar.replace(/^data:image\/jpeg;base64,/, '');
-    if (!/^[A-Za-z0-9+/=\s]+$/.test(b64)) return { error: 'Foto tidak valid.' };
-    const buf = Buffer.from(b64, 'base64');
-    if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return { error: 'Foto harus berformat JPEG.' };
-    if (buf.length > GAMBAR_MAKS) return { error: 'Foto terlalu besar (maksimal 450 KB setelah dikecilkan).' };
-    gambar = buf;
-  } else if (body.gambar !== undefined) {
-    return { error: 'Foto tidak valid.' };
+  let foto; // undefined
+  if (body.foto !== undefined) {
+    if (!Array.isArray(body.foto)) return { error: 'Foto tidak valid.' };
+    if (body.foto.length > FOTO_MAKS) return { error: `Foto maksimal ${FOTO_MAKS} per berita.` };
+    foto = [];
+    for (const f of body.foto) {
+      if (f && Number.isInteger(f.id) && f.id > 0 && f.data === undefined) { foto.push({ id: f.id }); continue; }
+      if (!f || typeof f.data !== 'string') return { error: 'Foto tidak valid.' };
+      const b64 = f.data.replace(/^data:image\/jpeg;base64,/, '');
+      if (!/^[A-Za-z0-9+/=\s]+$/.test(b64)) return { error: 'Foto tidak valid.' };
+      const buf = Buffer.from(b64, 'base64');
+      if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return { error: 'Foto harus berformat JPEG.' };
+      if (buf.length > GAMBAR_MAKS) return { error: 'Foto terlalu besar (maksimal 400 KB per foto setelah dikecilkan).' };
+      foto.push({ buf });
+    }
   }
-  return { value: { judul, isi, gambar } };
+  return { value: { judul, isi, foto } };
 }
 
 function validateEmail(v) {

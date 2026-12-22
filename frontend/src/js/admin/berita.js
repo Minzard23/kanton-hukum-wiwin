@@ -36,7 +36,7 @@ function baris(b) {
     foto,
     el('div', { class: 'min-w-[200px] flex-1' },
       el('b', { class: 'block text-[15px] font-bold leading-snug text-hijau-tua' }, b.judul),
-      el('span', { class: 'mt-0.5 block text-[13px] text-mute' }, tglWaktu(b.tanggal))),
+      el('span', { class: 'mt-0.5 block text-[13px] text-mute' }, tglWaktu(b.tanggal) + (b.jumlah_foto > 1 ? ` · ${b.jumlah_foto} foto` : ''))),
     aksi);
 }
 
@@ -57,27 +57,42 @@ const err = document.getElementById('b-error');
 const inJudul = document.getElementById('b-judul');
 const inIsi = document.getElementById('b-isi');
 const inFoto = document.getElementById('b-foto');
-const kotakFoto = document.getElementById('b-foto-kotak');
-const imgFoto = document.getElementById('b-foto-img');
-const btnHapusFoto = document.getElementById('b-foto-hapus');
+const wadahFoto = document.getElementById('b-foto-daftar');
+const btnFoto = document.getElementById('b-foto-btn');
 const infoFoto = document.getElementById('b-foto-info');
 const btnSimpan = document.getElementById('b-simpan');
+const FOTO_MAKS = 5;
+const INFO_AWAL = 'Bisa pilih beberapa sekaligus. Foto pertama jadi sampul. Ukuran otomatis dikecilkan.';
 
 let editId = null;
-// undefined = foto tidak diubah, null = dihapus, string = foto baru (base64 JPEG)
-let fotoBaru;
+// Foto di form, berurutan. Foto lama: { id, src }. Foto baru: { data (base64 JPEG), src }.
+let fotos = [];
 
-function tampilFoto(src) {
-  if (src) { imgFoto.src = src; kotakFoto.classList.remove('hidden'); btnHapusFoto.classList.remove('hidden'); }
-  else { imgFoto.removeAttribute('src'); kotakFoto.classList.add('hidden'); btnHapusFoto.classList.add('hidden'); }
+function gambarFoto() {
+  const tombol = (teks, judul, aksi, cls = '') => el('button', { type: 'button', title: judul, 'aria-label': judul, class: `grid size-7 place-items-center rounded-md bg-white/90 text-sm font-bold text-hijau-tua shadow hover:bg-white ${cls}`, onclick: aksi }, teks);
+  wadahFoto.replaceChildren(...fotos.map((f, i) => el('div', { class: 'relative overflow-hidden rounded-lg border border-garis bg-latar' },
+    el('img', { src: f.src, alt: `Foto ${i + 1}`, class: 'aspect-[4/3] w-full object-cover' }),
+    i === 0 ? el('span', { class: 'absolute left-1.5 top-1.5 rounded bg-oranye px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-white' }, 'Sampul') : null,
+    el('div', { class: 'absolute right-1.5 top-1.5 flex gap-1' },
+      i > 0 ? tombol('←', 'Geser ke kiri', () => geser(i, -1)) : null,
+      i < fotos.length - 1 ? tombol('→', 'Geser ke kanan', () => geser(i, 1)) : null,
+      tombol('×', 'Hapus foto', () => { fotos.splice(i, 1); gambarFoto(); }, '!text-[#8a2a20]')))));
+  const penuh = fotos.length >= FOTO_MAKS;
+  btnFoto.classList.toggle('hidden', penuh);
+  infoFoto.textContent = penuh ? `Sudah ${FOTO_MAKS} foto (maksimal).` : INFO_AWAL;
+}
+
+function geser(i, arah) {
+  const j = i + arah;
+  [fotos[i], fotos[j]] = [fotos[j], fotos[i]];
+  gambarFoto();
 }
 
 function kosongkan() {
   form.reset();
   err.classList.add('hidden');
-  fotoBaru = undefined;
-  tampilFoto(null);
-  infoFoto.textContent = 'Format JPG, PNG, atau WebP. Ukuran otomatis dikecilkan.';
+  fotos = [];
+  gambarFoto();
 }
 
 document.getElementById('btn-tulis').addEventListener('click', () => {
@@ -95,7 +110,8 @@ async function buka(id) {
     kosongkan();
     inJudul.value = b.judul;
     inIsi.value = b.isi;
-    tampilFoto(b.gambar);
+    fotos = b.foto.map((f) => ({ id: f.id, src: f.url }));
+    gambarFoto();
     document.getElementById('b-judul-dlg').textContent = 'Ubah Berita';
     btnSimpan.textContent = 'Simpan perubahan';
     dlg.showModal();
@@ -104,14 +120,8 @@ async function buka(id) {
 
 document.getElementById('b-batal').addEventListener('click', () => dlg.close());
 
-btnHapusFoto.addEventListener('click', () => {
-  fotoBaru = null;
-  inFoto.value = '';
-  tampilFoto(null);
-  infoFoto.textContent = 'Foto akan dihapus saat disimpan.';
-});
-
-// Foto dikecilkan di browser: sisi terpanjang maks 1200 px, JPEG. Hasilnya harus <= 450 KB.
+// Foto dikecilkan di browser: sisi terpanjang maks 1200 px, JPEG. Hasilnya harus <= 380 KB.
+const BATAS_KB = 380;
 function kecilkan(file) {
   return new Promise((resolve, reject) => {
     // Dibaca sebagai data: (bukan blob:) karena pengaman halaman hanya mengizinkan gambar 'self' dan data:
@@ -132,8 +142,8 @@ function kecilkan(file) {
         ctx.drawImage(img, 0, 0, lebar, tinggi);
         let q = 0.85;
         let data = c.toDataURL('image/jpeg', q);
-        while (data.length * 0.75 > 440 * 1024 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
-        if (data.length * 0.75 > 440 * 1024) reject(new Error('Foto terlalu besar, coba foto lain.'));
+        while (data.length * 0.75 > BATAS_KB * 1024 && q > 0.4) { q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+        if (data.length * 0.75 > BATAS_KB * 1024) reject(new Error('Foto terlalu besar, coba foto lain.'));
         else resolve(data);
       };
       img.onerror = () => reject(new Error('File itu bukan foto yang bisa dibuka.'));
@@ -144,27 +154,36 @@ function kecilkan(file) {
 }
 
 inFoto.addEventListener('change', async () => {
-  const f = inFoto.files[0];
-  if (!f) return;
+  const pilihan = [...inFoto.files];
+  inFoto.value = '';
+  if (!pilihan.length) return;
   err.classList.add('hidden');
-  if (f.size > 15 * 1024 * 1024) { inFoto.value = ''; err.textContent = 'Foto terlalu besar (maksimal 15 MB).'; err.classList.remove('hidden'); return; }
-  try {
-    const data = await kecilkan(f);
-    fotoBaru = data.replace(/^data:image\/jpeg;base64,/, '');
-    tampilFoto(data);
-    infoFoto.textContent = `Foto siap (${Math.round(fotoBaru.length * 0.75 / 1024)} KB setelah dikecilkan).`;
-  } catch (ex) {
-    inFoto.value = '';
-    err.textContent = ex.message;
-    err.classList.remove('hidden');
+  const sisa = FOTO_MAKS - fotos.length;
+  const diambil = pilihan.slice(0, sisa);
+  const gagal = [];
+  infoFoto.textContent = 'Memproses foto…';
+  for (const f of diambil) {
+    if (f.size > 15 * 1024 * 1024) { gagal.push(`${f.name}: lebih dari 15 MB`); continue; }
+    try {
+      const data = await kecilkan(f);
+      fotos.push({ data: data.replace(/^data:image\/jpeg;base64,/, ''), src: data });
+    } catch (ex) { gagal.push(`${f.name}: ${ex.message}`); }
   }
+  gambarFoto();
+  const pesan = [];
+  if (pilihan.length > sisa) pesan.push(`Hanya ${sisa} foto yang dimasukkan, maksimal ${FOTO_MAKS} per berita.`);
+  if (gagal.length) pesan.push(gagal.join(' '));
+  if (pesan.length) { err.textContent = pesan.join(' '); err.classList.remove('hidden'); }
 });
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   err.classList.add('hidden');
-  const body = { judul: inJudul.value, isi: inIsi.value };
-  if (fotoBaru !== undefined) body.gambar = fotoBaru;
+  const body = {
+    judul: inJudul.value,
+    isi: inIsi.value,
+    foto: fotos.map((f) => (f.id ? { id: f.id } : { data: f.data })),
+  };
   btnSimpan.disabled = true;
   try {
     if (editId) await api('PUT', '/berita/' + editId, body);

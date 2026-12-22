@@ -28,11 +28,12 @@ function kartu(b) {
   const a = buat('a', 'group flex flex-col overflow-hidden rounded-xl border border-garis border-t-4 border-t-oranye bg-white transition hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(7,56,38,.12)]');
   a.href = `/berita/${encodeURIComponent(b.slug)}`;
 
-  const foto = buat('div', 'aspect-[16/10] w-full overflow-hidden bg-hijau-muda');
+  const foto = buat('div', 'relative aspect-[16/10] w-full overflow-hidden bg-hijau-muda');
   if (b.gambar) {
     const img = buat('img', 'size-full object-cover transition duration-500 group-hover:scale-105');
     img.src = b.gambar; img.alt = ''; img.loading = 'lazy';
     foto.append(img);
+    if (b.jumlah_foto > 1) foto.append(buat('span', 'absolute right-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white', `${b.jumlah_foto} foto`));
   } else {
     foto.className += ' grid place-items-center';
     foto.append(buat('span', 'text-xs font-extrabold uppercase tracking-[.2em] text-hijau/60', 'Wiwin & Rekan'));
@@ -83,6 +84,37 @@ async function daftar(wadah) {
   } catch { document.getElementById('berita-gagal').classList.remove('hidden'); }
 }
 
+// Foto berita: satu baris yang bisa digeser ke kanan (jari di HP, tombol panah di komputer).
+function galeri(urls, judul) {
+  if (!urls.length) return;
+  const slide = document.getElementById('baca-slide');
+  slide.replaceChildren(...urls.map((u, i) => {
+    const img = buat('img', 'aspect-[16/10] w-full flex-none snap-center object-cover');
+    img.src = u; img.alt = urls.length > 1 ? `${judul} (foto ${i + 1})` : judul;
+    if (i > 0) img.loading = 'lazy';
+    return img;
+  }));
+  document.getElementById('baca-galeri').classList.remove('hidden');
+  if (urls.length < 2) return;
+
+  const prev = document.getElementById('baca-prev');
+  const next = document.getElementById('baca-next');
+  const hitung = document.getElementById('baca-hitung');
+  [prev, next].forEach((b) => { b.classList.remove('hidden'); b.classList.add('grid'); });
+  hitung.classList.remove('hidden');
+  const posisi = () => Math.round(slide.scrollLeft / (slide.clientWidth || 1));
+  const perbarui = () => { hitung.textContent = `${posisi() + 1} / ${urls.length}`; };
+  const pindah = (arah) => slide.scrollTo({ left: (posisi() + arah) * slide.clientWidth, behavior: 'smooth' });
+  prev.addEventListener('click', () => pindah(-1));
+  next.addEventListener('click', () => pindah(1));
+  slide.addEventListener('scroll', perbarui, { passive: true });
+  slide.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); pindah(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); pindah(-1); }
+  });
+  perbarui();
+}
+
 // ---------- Satu berita ----------
 async function baca() {
   const status = document.getElementById('baca-status');
@@ -93,15 +125,12 @@ async function baca() {
     document.title = `${b.judul} | Kantor Hukum Wiwin & Rekan`;
     document.getElementById('baca-tanggal').textContent = tanggal(b.tanggal);
     document.getElementById('baca-judul').textContent = b.judul;
-    if (b.gambar) {
-      const img = document.getElementById('baca-foto');
-      img.src = b.gambar; img.alt = b.judul; img.classList.remove('hidden');
-    }
     document.getElementById('baca-teks').replaceChildren(
       ...b.isi.split(/\n{2,}/).map((p) => buat('p', 'whitespace-pre-line', p.trim())).filter((p) => p.textContent),
     );
     status.classList.add('hidden');
     document.getElementById('baca-isi').classList.remove('hidden');
+    galeri(b.foto || [], b.judul); // setelah isi tampil, supaya lebar slide sudah bisa diukur
   } catch (ex) {
     status.textContent = ex.message === '404' ? 'Berita tidak ditemukan. Mungkin sudah dihapus.' : 'Berita belum bisa dimuat. Coba muat ulang halaman ini.';
   }

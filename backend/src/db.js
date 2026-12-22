@@ -55,6 +55,20 @@ CREATE TABLE IF NOT EXISTS berita (
   updated_at  TEXT NOT NULL DEFAULT ${NOW}
 );
 CREATE INDEX IF NOT EXISTS idx_berita_created ON berita (created_at DESC, id DESC);
+
+-- Foto berita (maksimal 5 per berita). Kolom berita.gambar adalah peninggalan versi satu-foto: isinya
+-- dipindahkan ke tabel ini lalu dikosongkan.
+CREATE TABLE IF NOT EXISTS berita_foto (
+  id         SERIAL PRIMARY KEY,
+  berita_id  INTEGER NOT NULL REFERENCES berita(id) ON DELETE CASCADE,
+  urutan     INTEGER NOT NULL DEFAULT 0,
+  gambar     BYTEA NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_berita_foto_berita ON berita_foto (berita_id, urutan, id);
+INSERT INTO berita_foto (berita_id, urutan, gambar)
+  SELECT b.id, 0, b.gambar FROM berita b WHERE b.gambar IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM berita_foto f WHERE f.berita_id = b.id);
+UPDATE berita SET gambar = NULL WHERE gambar IS NOT NULL;
 `;
 
 // Pembungkus tunggal: apa pun mesinnya, hasilnya { rows, rowCount }.

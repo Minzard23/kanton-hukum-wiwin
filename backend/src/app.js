@@ -24,9 +24,9 @@ app.use(helmet(config.isProd ? {} : {
   hsts: false,
   contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null } },
 }));
-// Batas data kecil untuk semua, kecuali berita (membawa foto sampul yang sudah dikecilkan, base64 ±600 KB).
+// Batas data kecil untuk semua, kecuali berita (membawa foto yang sudah dikecilkan, maks 5 foto, base64 ±2,7 MB).
 const jsonKecil = express.json({ limit: '20kb' });
-const jsonBerita = express.json({ limit: '700kb' });
+const jsonBerita = express.json({ limit: '3mb' });
 app.use((req, res, next) => (req.path.startsWith('/api/berita') ? jsonBerita : jsonKecil)(req, res, next));
 app.use(cookieParser());
 

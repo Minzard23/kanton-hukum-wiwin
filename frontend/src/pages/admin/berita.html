@@ -28,13 +28,12 @@
         <p class="mt-1.5 text-xs text-mute">Tekan Enter dua kali untuk membuat paragraf baru.</p>
       </div>
       <div>
-        <span class="label">Foto (opsional)</span>
-        <div id="b-foto-kotak" class="hidden mb-3 overflow-hidden rounded-lg border border-garis bg-latar"><img id="b-foto-img" alt="Pratinjau foto" class="max-h-[240px] w-full object-cover"></div>
+        <span class="label">Foto (opsional, maksimal 5)</span>
+        <div id="b-foto-daftar" class="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
         <div class="flex flex-wrap items-center gap-3">
-          <input id="b-foto" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
-          <label for="b-foto" id="b-foto-btn" class="btn btn-garis-hijau !px-5 !py-3 cursor-pointer">Pilih foto</label>
-          <button type="button" id="b-foto-hapus" class="hidden rounded-md border border-[#e8c5c0] px-3 py-2 text-xs font-bold text-[#8a2a20] hover:bg-[#f6dedb]">Hapus foto</button>
-          <span id="b-foto-info" class="text-xs text-mute">Format JPG, PNG, atau WebP. Ukuran otomatis dikecilkan.</span>
+          <input id="b-foto" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only">
+          <label for="b-foto" id="b-foto-btn" class="btn btn-garis-hijau !px-5 !py-3 cursor-pointer">+ Tambah foto</label>
+          <span id="b-foto-info" class="text-xs text-mute">Bisa pilih beberapa sekaligus. Foto pertama jadi sampul. Ukuran otomatis dikecilkan.</span>
         </div>
       </div>
       <div id="b-error" class="hidden text-[13px] font-semibold text-[#b3261e]" role="alert"></div>
