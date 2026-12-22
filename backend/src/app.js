@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const config = require('./config');
+const db = require('./db');
 
 const authRoutes = require('./routes/auth');
 const konsultasiRoutes = require('./routes/konsultasi');
@@ -34,6 +35,16 @@ if (!config.isProd) {
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
+});
+
+// Pastikan database siap (tabel dibuat kalau belum ada) sebelum permintaan apa pun diproses.
+app.use('/api', async (req, res, next) => {
+  try {
+    await db.ready();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));

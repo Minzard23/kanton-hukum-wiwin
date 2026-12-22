@@ -18,7 +18,7 @@ router.post('/login', limits.login, async (req, res) => {
   const fail = () => res.status(401).json({ error: 'Email atau password salah.' });
   if (em.error || typeof password !== 'string' || password.length > 200) return fail();
 
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(em.value);
+  const user = await db.get('SELECT * FROM users WHERE email = ?', [em.value]);
   const ok = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
   if (!user || !user.aktif || !ok) return fail();
 
@@ -46,8 +46,8 @@ router.post('/password', requireAuth, async (req, res) => {
 
   const hash = await bcrypt.hash(pw.value, 12);
   // token_version naik 1 -> semua sesi login lama otomatis tidak berlaku
-  db.prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?').run(hash, req.user.id);
-  const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  await db.run('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?', [hash, req.user.id]);
+  const fresh = await db.get('SELECT * FROM users WHERE id = ?', [req.user.id]);
   const { token, csrf } = issueToken(fresh);
   setLoginCookie(res, token);
   res.json({ ok: true, csrf });

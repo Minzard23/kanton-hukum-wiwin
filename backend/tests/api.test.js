@@ -11,10 +11,10 @@ const db = require('../src/db');
 
 let server; let base;
 test.before(async () => {
-  db.prepare("INSERT INTO users (nama,email,password_hash,role) VALUES ('Admin Tes','admin@tes.id',?,'admin')")
-    .run(bcrypt.hashSync('Password123', 4));
-  db.prepare("INSERT INTO users (nama,email,password_hash,role) VALUES ('Staf Tes','staf@tes.id',?,'staf')")
-    .run(bcrypt.hashSync('Password123', 4));
+  await db.run("INSERT INTO users (nama,email,password_hash,role) VALUES ('Admin Tes','admin@tes.id',?,'admin')",
+    [bcrypt.hashSync('Password123', 4)]);
+  await db.run("INSERT INTO users (nama,email,password_hash,role) VALUES ('Staf Tes','staf@tes.id',?,'staf')",
+    [bcrypt.hashSync('Password123', 4)]);
   await new Promise((r) => { server = app.listen(0, r); });
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -50,10 +50,10 @@ test('formulir tidak valid ditolak', async () => {
 });
 
 test('kolom jebakan bot tidak menyimpan data', async () => {
-  const before = db.prepare('SELECT COUNT(*) n FROM konsultasi').get().n;
+  const before = (await db.get('SELECT COUNT(*) n FROM konsultasi')).n;
   const r = await call('POST', '/api/konsultasi', { body: { ...form, website: 'http://spam.com' } });
   assert.equal(r.status, 201);
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM konsultasi').get().n, before);
+  assert.equal((await db.get('SELECT COUNT(*) n FROM konsultasi')).n, before);
 });
 
 test('data calon klien tidak bisa dibuka tanpa login', async () => {

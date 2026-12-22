@@ -34,7 +34,7 @@ function publicUser(u) {
   return { id: u.id, nama: u.nama, email: u.email, role: u.role, aktif: !!u.aktif, created_at: u.created_at };
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const token = req.cookies && req.cookies[config.cookieName];
   if (!token) return res.status(401).json({ error: 'Silakan login dulu.' });
 
@@ -45,7 +45,7 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Sesi login sudah berakhir. Silakan login lagi.' });
   }
 
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.sub);
+  const user = await db.get('SELECT * FROM users WHERE id = ?', [payload.sub]);
   if (!user || !user.aktif || user.token_version !== payload.tv) {
     return res.status(401).json({ error: 'Sesi login tidak berlaku. Silakan login lagi.' });
   }

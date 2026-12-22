@@ -8,8 +8,8 @@ const { ROLES, clean, validateEmail, validatePassword } = require('../utils/vali
 const router = express.Router();
 router.use(requireAuth, requireAdmin);
 
-router.get('/', (req, res) => {
-  const rows = db.prepare('SELECT * FROM users ORDER BY role, nama').all();
+router.get('/', async (req, res) => {
+  const rows = await db.all('SELECT * FROM users ORDER BY role, nama');
   res.json(rows.map(publicUser));
 });
 
@@ -23,19 +23,17 @@ router.post('/', async (req, res) => {
   if (pw.error) return res.status(400).json({ error: pw.error });
   const r = ROLES.includes(role) ? role : 'staf';
 
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(em.value)) {
+  if (await db.get('SELECT 1 FROM users WHERE email = ?', [em.value])) {
     return res.status(409).json({ error: 'Email itu sudah terdaftar.' });
   }
   const hash = await bcrypt.hash(pw.value, 12);
-  const info = db
-    .prepare('INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run(n, em.value, hash, r);
-  res.status(201).json(publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid)));
+  const info = await db.run('INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)', [n, em.value, hash, r]);
+  res.status(201).json(publicUser(await db.get('SELECT * FROM users WHERE id = ?', [info.lastInsertRowid])));
 });
 
 router.patch('/:id', async (req, res) => {
   const id = Number(req.params.id) || 0;
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  const user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
   if (!user) return res.status(404).json({ error: 'Akun tidak ditemukan.' });
 
   const body = req.body || {};
@@ -55,7 +53,7 @@ router.patch('/:id', async (req, res) => {
   const adminTurun = user.role === 'admin' && (role !== 'admin' || !aktif);
   if (adminTurun) {
     if (id === req.user.id) return res.status(400).json({ error: 'Anda tidak bisa menurunkan atau menonaktifkan akun Anda sendiri.' });
-    const sisa = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND aktif = 1 AND id != ?").get(id).n;
+    const sisa = (await db.get("SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND aktif = 1 AND id != ?", [id])).n;
     if (sisa < 1) return res.status(400).json({ error: 'Harus tersisa minimal satu admin aktif.' });
   }
 
@@ -67,10 +65,10 @@ router.patch('/:id', async (req, res) => {
   }
   if (aktif !== user.aktif || role !== user.role) token_version += 1;
 
-  db.prepare('UPDATE users SET nama = ?, role = ?, aktif = ?, password_hash = ?, token_version = ? WHERE id = ?')
-    .run(nama, role, aktif, password_hash, token_version, id);
+  await db.run('UPDATE users SET nama = ?, role = ?, aktif = ?, password_hash = ?, token_version = ? WHERE id = ?',
+    [nama, role, aktif, password_hash, token_version, id]);
 
-  res.json(publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)));
+  res.json(publicUser(await db.get('SELECT * FROM users WHERE id = ?', [id])));
 });
 
 module.exports = router;

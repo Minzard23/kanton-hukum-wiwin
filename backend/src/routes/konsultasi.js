@@ -9,7 +9,7 @@ const { STATUS, clean, validateKonsultasi } = require('../utils/validate');
 const router = express.Router();
 
 // ---------- PUBLIK: pengunjung website mengirim formulir ----------
-router.post('/', limits.konsultasi, (req, res) => {
+router.post('/', limits.konsultasi, async (req, res) => {
   const body = req.body || {};
 
   // Kolom jebakan "website": disembunyikan dari manusia, hanya bot yang mengisinya.
@@ -22,9 +22,10 @@ router.post('/', limits.konsultasi, (req, res) => {
   if (v.error) return res.status(400).json({ error: v.error });
 
   const { nama, telepon, tanggal, layanan, deskripsi } = v.value;
-  const info = db
-    .prepare('INSERT INTO konsultasi (nama, telepon, tanggal, layanan, deskripsi) VALUES (?, ?, ?, ?, ?)')
-    .run(nama, telepon, tanggal, layanan, deskripsi);
+  const info = await db.run(
+    'INSERT INTO konsultasi (nama, telepon, tanggal, layanan, deskripsi) VALUES (?, ?, ?, ?, ?)',
+    [nama, telepon, tanggal, layanan, deskripsi],
+  );
 
   const pesan =
     `Halo Kantor Hukum Wiwin & Rekan, saya ${nama}. ` +
@@ -32,7 +33,7 @@ router.post('/', limits.konsultasi, (req, res) => {
     `untuk layanan ${layanan}, rencana tanggal ${tanggal}.`;
   const wa = `https://wa.me/${config.waNumber}?text=${encodeURIComponent(pesan)}`;
 
-  res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), wa });
+  res.status(201).json({ ok: true, id: info.lastInsertRowid, wa });
 });
 
 // ---------- PRIVAT: hanya yang sudah login ----------
@@ -42,15 +43,15 @@ const SELECT_ROW = `
   SELECT k.*, u.nama AS ditangani_nama
   FROM konsultasi k LEFT JOIN users u ON u.id = k.ditangani_oleh`;
 
-router.get('/stats', (req, res) => {
-  const rows = db.prepare('SELECT status, COUNT(*) AS n FROM konsultasi GROUP BY status').all();
+router.get('/stats', async (req, res) => {
+  const rows = await db.all('SELECT status, COUNT(*) AS n FROM konsultasi GROUP BY status');
   const out = { total: 0 };
   STATUS.forEach((s) => (out[s] = 0));
   rows.forEach((r) => { out[r.status] = r.n; out.total += r.n; });
   res.json(out);
 });
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   const where = [];
   const args = [];
 
@@ -72,23 +73,24 @@ router.get('/', (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-  const total = db.prepare(`SELECT COUNT(*) AS n FROM konsultasi k ${w}`).get(...args).n;
-  const data = db
-    .prepare(`${SELECT_ROW} ${w} ORDER BY k.created_at DESC, k.id DESC LIMIT ? OFFSET ?`)
-    .all(...args, limit, (page - 1) * limit);
+  const total = (await db.get(`SELECT COUNT(*) AS n FROM konsultasi k ${w}`, args)).n;
+  const data = await db.all(
+    `${SELECT_ROW} ${w} ORDER BY k.created_at DESC, k.id DESC LIMIT ? OFFSET ?`,
+    [...args, limit, (page - 1) * limit],
+  );
 
   res.json({ data, total, page, pages: Math.max(Math.ceil(total / limit), 1) });
 });
 
-router.get('/:id', (req, res) => {
-  const row = db.prepare(`${SELECT_ROW} WHERE k.id = ?`).get(Number(req.params.id) || 0);
+router.get('/:id', async (req, res) => {
+  const row = await db.get(`${SELECT_ROW} WHERE k.id = ?`, [Number(req.params.id) || 0]);
   if (!row) return res.status(404).json({ error: 'Data tidak ditemukan.' });
   res.json(row);
 });
 
-router.patch('/:id', (req, res) => {
+router.patch('/:id', async (req, res) => {
   const id = Number(req.params.id) || 0;
-  const row = db.prepare('SELECT * FROM konsultasi WHERE id = ?').get(id);
+  const row = await db.get('SELECT * FROM konsultasi WHERE id = ?', [id]);
   if (!row) return res.status(404).json({ error: 'Data tidak ditemukan.' });
 
   const body = req.body || {};
@@ -104,15 +106,16 @@ router.patch('/:id', (req, res) => {
     if (catatan.length > 2000) return res.status(400).json({ error: 'Catatan maksimal 2000 karakter.' });
   }
 
-  db.prepare(
-    "UPDATE konsultasi SET status = ?, catatan = ?, ditangani_oleh = ?, updated_at = datetime('now') WHERE id = ?"
-  ).run(status, catatan, req.user.id, id);
+  await db.run(
+    "UPDATE konsultasi SET status = ?, catatan = ?, ditangani_oleh = ?, updated_at = datetime('now') WHERE id = ?",
+    [status, catatan, req.user.id, id],
+  );
 
-  res.json(db.prepare(`${SELECT_ROW} WHERE k.id = ?`).get(id));
+  res.json(await db.get(`${SELECT_ROW} WHERE k.id = ?`, [id]));
 });
 
-router.delete('/:id', requireAdmin, (req, res) => {
-  const info = db.prepare('DELETE FROM konsultasi WHERE id = ?').run(Number(req.params.id) || 0);
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const info = await db.run('DELETE FROM konsultasi WHERE id = ?', [Number(req.params.id) || 0]);
   if (!info.changes) return res.status(404).json({ error: 'Data tidak ditemukan.' });
   res.json({ ok: true });
 });
